@@ -8,28 +8,32 @@ export type Experience = {
   location: string;
   summary: string;
   highlights: string[];
-  /** Proof documents, existence-checked before a link is rendered. */
   documents?: SupportingDocument[];
-  /** Where the entry came from, so future edits know what backs each claim. */
   source: "resume" | "website";
 };
 
 export const experience: Experience[] = [
   {
-    /**
-     * One research post. Deliberately high level.
-     *
-     * Supervisor names, cohort sizes, dataset and infrastructure details,
-     * training metrics and unpublished findings are restricted and must not
-     * appear here, in metadata, in structured data, or in assistant answers.
-     * These restrictions override older resume, screenshot and repository
-     * wording for this role.
-     */
+    slug: "oarc-rutgers",
+    role: "Research Assistant",
+    organization: "Office of Advanced Research Computing (OARC), Rutgers University",
+    dates: "Oct 2026 – Present",
+    location: "New Brunswick, NJ",
+    summary:
+      "Multi-stage Slurm workflows for BEHRT fine-tuning and subgroup analysis of blood-pressure-control prediction from longitudinal EHR data.",
+    highlights: [
+      "Implemented a multi-stage Slurm workflow for BEHRT fine-tuning on Rutgers Amarel A100/L40S GPUs; evaluated test AUC-ROC 0.728 and AUC-PR 0.846 with a 0.004 validation-to-test gap.",
+      "Running subgroup analysis of blood-pressure-control prediction across antihypertensive medication classes.",
+      "Co-authoring a manuscript on transformer-based hypertension prediction from longitudinal EHR data.",
+    ],
+    source: "resume",
+  },
+  {
     slug: "miarc-rutgers",
     role: "AI/ML Research Intern",
     organization:
-      "Rutgers Center for Biomedical Informatics and Health Artificial Intelligence, MIARC Lab",
-    dates: "June 2026 to Present",
+      "MIARC Lab, Rutgers Center for Biomedical Informatics and Health Artificial Intelligence",
+    dates: "Jun 2026 – Sep 2026",
     location: "New Brunswick, NJ",
     summary:
       "Transformer-based approaches for hypertension prediction using longitudinal electronic health records.",
@@ -43,22 +47,20 @@ export const experience: Experience[] = [
   },
   {
     slug: "indian-meteorological-department",
-    role: "ML Researcher",
-    organization: "Indian Meteorological Department",
-    dates: "April 2023 to June 2025",
+    role: "ML Project Member (Academic Collaboration)",
+    organization: "India Meteorological Department",
+    dates: "Sep 2024 – Jun 2025",
     location: "Gujarat, India",
     summary:
-      "Attention-LSTM weather forecasting and an IoT-to-cloud data pipeline, registered as an IP India government copyright in 2025.",
+      "BiLSTM with multi-head attention and ESP8266-to-Firebase IoT pipeline for Smart Weather Forecasting, registered as IP India copyright LD-20250175526 (2025).",
     highlights: [
-      "Led end-to-end ML model development for a live government weather forecasting system, building an IoT-to-cloud data pipeline delivering real-time predictions at production scale.",
-      "Engineered an attention-LSTM hybrid that improved multi-regime forecast accuracy across seasonal cycles.",
-      "Validated the model and registered it as a government copyright (IP India, No. LD-20250175526, 2025). It is a copyright registration, not a patent.",
+      "Programmed ESP8266 sensor nodes in C++ that streamed readings over MQTT to Firebase.",
+      "Built a BiLSTM with multi-head attention trained on historical observations plus live sensor data.",
+      "Contributed to \"Smart Weather Forecasting\", registered with IP India as copyright LD-20250175526 (2025).",
+      "Built the data pipeline on 3,339 daily Mumbai observations with 17 features, using chronological train/val/test splits and training-only scaling.",
+      "On 666 held-out days, rainfall RMSE was 11.7% better than a persistence baseline (with higher MAE); persistence was better on the other 3 targets.",
+      "Built the forecast dashboard with Next.js, Chart.js and FastAPI.",
     ],
-    /**
-     * The official certificate, stored unchanged. Anish is listed among the
-     * authors and owners; the work is jointly registered, so nothing here
-     * implies sole authorship, and no other signatory is named.
-     */
     documents: [
       {
         label: "View copyright certificate",
@@ -80,8 +82,6 @@ export const experience: Experience[] = [
       "Developed and optimised machine learning models for production use.",
       "Ran experiments on preprocessing strategies and feature engineering pipelines using NumPy and Pandas.",
     ],
-    // Not on the latest resume; carried over from anishshirodkar.me, which is
-    // the only source for it. Kept verbatim rather than embellished.
     source: "website",
   },
 ];
@@ -94,11 +94,6 @@ export type Publication = {
   authors: string[];
   description: string;
   focus: string[];
-  /**
-   * The old site rendered "Research Paper" and "Copyright Certificate"
-   * buttons, but neither carried an href, so they were placeholders. Nothing is
-   * linked here until a real document URL exists.
-   */
   links: { label: string; href: string }[];
 };
 
@@ -112,16 +107,12 @@ export const publications: Publication[] = [
       "IP India Copyright Registration No. LD-20250175526, registered 10 October 2025",
     authors: ["Shirodkar, A. V.", "and co-authors"],
     description:
-      "A jointly registered copyright covering the decision support system behind the live weather forecasting work. It is a copyright registration, not a patent, not an individual award, and not a peer-reviewed journal publication.",
-    focus: ["Deep Learning", "IoT", "Meteorology", "LSTM"],
+      "Smart Weather Forecasting: IoT-Integrated Decision Support System for Real-Time Analysis. IP India Copyright Registration No. LD-20250175526 (2025), joint registration.",
+    focus: ["Deep Learning", "IoT", "Meteorology", "BiLSTM"],
     links: [],
   },
 ];
 
-/**
- * A grouped teaching post: one organisation and one date range, with the
- * per-course responsibilities kept separate underneath.
- */
 export type TeachingRole = {
   course: string;
   title: string;
@@ -131,17 +122,12 @@ export type TeachingRole = {
 export type TeachingEntry = {
   slug: string;
   organization: string;
-  /** Employment basis, as recorded on the appointment. */
   employment: string;
   dates: string;
   roles: TeachingRole[];
   documents: SupportingDocument[];
 };
 
-/**
- * Past appointment, not a current role: the dates are closed and nothing here
- * claims lectures, office hours, or student numbers that were not recorded.
- */
 export const teaching: TeachingEntry[] = [
   {
     slug: "rutgers-teaching-assistant",
@@ -166,8 +152,6 @@ export const teaching: TeachingEntry[] = [
         ],
       },
     ],
-    // No appointment document supplied yet. The viewer only renders a button
-    // once a real file exists under public/documents/.
     documents: [],
   },
 ];
@@ -177,17 +161,7 @@ export type LeadershipEntry = {
   role: string;
   organization: string;
   dates: string;
-  /**
-   * One or two plain sentences describing the role, written from the facts
-   * already on record. No keyword fragments, and nothing added that the
-   * source material does not support.
-   */
   description: string;
-  /**
-   * Proof documents for the role. Local files are existence-checked on the
-   * server, so an entry whose file is not committed simply renders no button.
-   * See public/documents/leadership/README.md for the expected filenames.
-   */
   documents: SupportingDocument[];
 };
 
@@ -219,10 +193,6 @@ export const leadership: LeadershipEntry[] = [
       "Led the engineering chapter for the year, running a core team of officers and organising workshops that connected coursework to practice. Managed the chapter’s tech fest, which drew over 5,000 attendees.",
     documents: [
       {
-        // TCET Office Order Sr.No/Principal/302 of 2023, dated 11 August 2023,
-        // appointing Anish Shirodkar President of IEI-TCET for AY 2023-24,
-        // signed by Dr. B. K. Mishra, Principal. The button only renders once
-        // this file is committed.
         label: "View appointment letter",
         href: "/documents/leadership/iei-tcet-president-appointment-2023.pdf",
         kind: "pdf",

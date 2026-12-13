@@ -23,12 +23,6 @@ export default function ExperiencePage() {
         Experience
       </h1>
 
-      {/*
-        No introduction here on purpose. The heading leads straight into the
-        entries, which say what the work was without a summary line in front of
-        them. The gap is the one a heading normally takes above content, rather
-        than the wider one that used to sit below a paragraph.
-      */}
       <ol className="mt-8 border-b border-border sm:mt-9">
         {experience.map((entry) => (
           <ExperienceRow
@@ -48,10 +42,9 @@ export default function ExperiencePage() {
         ))}
       </ol>
 
-      {/* Kept at /experience#publications so the old deep link still lands here. */}
       <section id="publications" className="mt-16 scroll-mt-8 sm:mt-20">
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
-          Publications &amp; registered work
+          Copyright
         </h2>
         <ul className="mt-6 border-b border-border">
           {publications.map((item) => (
@@ -93,7 +86,6 @@ export default function ExperiencePage() {
         </ul>
       </section>
 
-      {/* Old /leadership deep link redirects to /experience#leadership. */}
       <section id="leadership" className="mt-16 scroll-mt-8 sm:mt-20">
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Academic support &amp; leadership
