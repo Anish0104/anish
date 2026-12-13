@@ -6,6 +6,7 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  agentRules: false,
   // Pin the workspace root, otherwise Turbopack walks up and finds the
   // stray package-lock.json in the home directory.
   turbopack: { root: projectRoot },

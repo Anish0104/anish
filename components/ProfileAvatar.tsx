@@ -2,16 +2,7 @@ import Image from "next/image";
 import { avatar } from "@/data/profile";
 
 /**
- * The illustrated avatar beside the bio on /about.
- *
- * Fixed sizing (120px mobile / 168px desktop) with the image's natural aspect
- * ratio preserved. There is no circular crop, because the thumbs-up hand sits near the
- * edge of the frame and a circle would clip it.
- *
- * While the source still has its dark navy background it is framed on a
- * matching navy tile, so the background reads as a deliberate choice. No blend
- * modes or filters are used to fake a cut-out: on a near-white page those grey
- * out the artwork and eat dark hair.
+ * Avatar beside the bio on /about, preserving the image's natural aspect ratio.
  */
 export default function ProfileAvatar() {
   if (!avatar.available) return <AvatarPlaceholder />;
