@@ -17,11 +17,6 @@ function isTabId(value: string): value is TabId {
   return TABS.some((t) => t.id === value);
 }
 
-/**
- * The URL hash is external state, so it's read through useSyncExternalStore
- * rather than an effect: the server snapshot is null (renders the first tab),
- * and React swaps in the real hash after hydration without a cascading render.
- */
 function subscribe(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
@@ -35,11 +30,9 @@ function getSnapshot(): TabId | null {
 export default function MiscTabs({
   books,
   artworks,
-  fixtures,
 }: {
   books: Book[];
   artworks: Artwork[];
-  fixtures: { books: boolean; art: boolean };
 }) {
   const hashTab = useSyncExternalStore(subscribe, getSnapshot, () => null);
   const [picked, setPicked] = useState<TabId | null>(null);
@@ -47,7 +40,6 @@ export default function MiscTabs({
 
   const select = useCallback((id: TabId) => {
     setPicked(id);
-    // Keeps the panel linkable without scrolling the page.
     window.history.replaceState(null, "", `#${id}`);
   }, []);
 
@@ -92,11 +84,6 @@ export default function MiscTabs({
             aria-labelledby={`tab-${t.id}`}
             hidden={tab !== t.id}
           >
-            {/*
-              The visible tab already names the panel, but the document needs
-              a heading here so the outline does not jump from h1 to the h3s
-              inside each panel.
-            */}
             <h2
               className={
                 t.showHeading
@@ -106,8 +93,8 @@ export default function MiscTabs({
             >
               {t.heading}
             </h2>
-            {t.id === "bookshelf" ? <Bookshelf books={books} isFixture={fixtures.books} /> : null}
-            {t.id === "art-wall" ? <ArtWall artworks={artworks} isFixture={fixtures.art} /> : null}
+            {t.id === "bookshelf" ? <Bookshelf books={books} /> : null}
+            {t.id === "art-wall" ? <ArtWall artworks={artworks} /> : null}
           </div>
         ))}
       </div>

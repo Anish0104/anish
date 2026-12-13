@@ -27,21 +27,13 @@ import type { Artwork } from "@/data/art";
  */
 export default function ArtWall({
   artworks,
-  isFixture = false,
 }: {
   artworks: Artwork[];
-  isFixture?: boolean;
 }) {
   if (artworks.length === 0) return null;
 
   return (
     <div>
-      {isFixture ? (
-        <p className="mb-6 rounded-lg border border-dashed border-border bg-surface-2 px-4 py-3 font-mono text-[11.5px] leading-relaxed text-muted">
-          Development fixtures: neutral placeholder panels, not Anish&rsquo;s
-          paintings. Hidden in production builds.
-        </p>
-      ) : null}
 
       {/*
         No container panel: the frames are the only chrome. Each painting is

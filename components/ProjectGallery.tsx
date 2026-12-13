@@ -5,12 +5,9 @@ import type { Project, ProjectCategory } from "@/data/projects";
 import { githubUrl } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import ReadmeDialog from "./ReadmeDialog";
-import CompanionSurface from "@/components/companion/CompanionSurface";
-import CompanionClimbEdge from "@/components/companion/CompanionClimbEdge";
 
 /**
- * Owns the single README dialog for the whole grid, so only one is ever
- * mounted regardless of how many cards are on the page.
+ * Owns the single README dialog for the grid.
  */
 export default function ProjectGallery({
   projects,
@@ -23,7 +20,6 @@ export default function ProjectGallery({
   showFilters?: boolean;
   priorityCount?: number;
   headingLevel?: "h2" | "h3";
-  /** 3 keeps the featured trio on one row; 2 suits the full nine-card grid. */
   columns?: 2 | 3;
 }) {
   const [openProject, setOpenProject] = useState<Project | null>(null);
@@ -67,33 +63,10 @@ export default function ProjectGallery({
       <div
         className={
           columns === 3
-            ? "relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            : "relative grid grid-cols-1 gap-6 md:grid-cols-2"
+            ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            : "grid grid-cols-1 gap-6 md:grid-cols-2"
         }
       >
-        {/*
-          Surfaces beside the card rows, spaced down the grid. Anchored to the
-          grid, which is the centred content column, so the bleed reaches the
-          page margins; the cards block the middle, leaving the clear outer
-          edges. Spacing them closely keeps each climb between neighbours a
-          short hop rather than a minute of hauling.
-        */}
-        {visible.length > 0
-          ? ["8%", "20%", "32%", "44%", "56%", "68%", "80%", "92%"].map((top, i) => (
-              <CompanionSurface key={top} id={`cards-${i}`} kind="cards" height={72} top={top} />
-            ))
-          : null}
-        {/*
-          Vertical corridors down each page margin, joining the card-row
-          surfaces. Declared, then validated: the whole swept route has to be
-          clear before the route system will connect anything.
-        */}
-        {visible.length > 0 ? (
-          <>
-            <CompanionClimbEdge id="cards-left" side="left" />
-            <CompanionClimbEdge id="cards-right" side="right" />
-          </>
-        ) : null}
         {visible.map((project, index) => (
           <ProjectCard
             key={project.slug}

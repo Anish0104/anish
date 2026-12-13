@@ -67,10 +67,8 @@ function aspect(book: Book) {
 
 export default function Bookshelf({
   books,
-  isFixture = false,
 }: {
   books: Book[];
-  isFixture?: boolean;
 }) {
   const [view, setView] = useState<"shelf" | "list">("shelf");
   const [open, setOpen] = useState<Book | null>(null);
@@ -88,8 +86,6 @@ export default function Bookshelf({
 
   return (
     <div>
-      {isFixture ? <FixtureNotice kind="books" /> : null}
-
       <div className="mb-5 flex justify-end">
         <div
           className="inline-flex rounded-lg border border-border p-0.5"
@@ -407,14 +403,5 @@ function EmptyShelf() {
         The shelf is empty for now. Books go up here as I read them.
       </p>
     </div>
-  );
-}
-
-export function FixtureNotice({ kind }: { kind: string }) {
-  return (
-    <p className="mb-6 rounded-lg border border-dashed border-border bg-surface-2 px-4 py-3 font-mono text-[11.5px] leading-relaxed text-muted">
-      Development fixtures: placeholder {kind}, not Anish&rsquo;s real{" "}
-      {kind === "books" ? "reading list" : kind}. Hidden in production builds.
-    </p>
   );
 }

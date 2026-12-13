@@ -1,13 +1,44 @@
-import { profile } from "@/data/profile";
-import CompanionSurface from "@/components/companion/CompanionSurface";
+import { email, profile } from "@/data/profile";
 
 export default function SiteFooter() {
+  const github = profile.links.find((l) => l.label === "GitHub");
+  const linkedin = profile.links.find((l) => l.label === "LinkedIn");
+
   return (
-    <footer className="relative mt-24 border-t border-border py-8 sm:mt-28">
-      <CompanionSurface id="footer" kind="footer" height={78} offset={12} />
-      <div className="flex flex-col gap-2 text-[14px] text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>{profile.footer.left}</p>
-        <p className="font-mono text-[12px]">{profile.footer.right}</p>
+    <footer className="mt-24 border-t border-border py-8 sm:mt-28">
+      <div className="flex flex-col gap-3 text-[13.5px] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px]">
+          <a href={`mailto:${email}`} className="link-underline text-accent">
+            {email}
+          </a>
+          {github ? (
+            <>
+              <span aria-hidden="true" className="text-faint">·</span>
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="link-underline text-muted hover:text-accent"
+              >
+                GitHub
+              </a>
+            </>
+          ) : null}
+          {linkedin ? (
+            <>
+              <span aria-hidden="true" className="text-faint">·</span>
+              <a
+                href={linkedin.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="link-underline text-muted hover:text-accent"
+              >
+                LinkedIn
+              </a>
+            </>
+          ) : null}
+        </div>
+        <p className="font-mono text-[12px]">© 2026 Anish Shirodkar</p>
       </div>
     </footer>
   );

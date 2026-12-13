@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import CourseworkList from "@/components/CourseworkList";
 import DocumentLinks from "@/components/DocumentLinks";
-import AboutCharacter from "@/components/AboutCharacter";
-import SkillGroups from "@/components/SkillGroups";
+import ProfileAvatar from "@/components/ProfileAvatar";
 import SkillsSection from "@/components/SkillsSection";
 import { aboutIntro, profile } from "@/data/profile";
 import { certifications, education } from "@/data/skills";
 import { existingDocuments } from "@/lib/documents";
-import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Anish Shirodkar, MS Computer Science student at Rutgers focused on ML and AI engineering, spanning clinical transformers, information retrieval, and full-stack AI applications.",
+    "Anish Shirodkar, MS Computer Science student at Rutgers focused on ML and AI engineering.",
   alternates: { canonical: "/about" },
 };
 
@@ -24,15 +22,14 @@ export default function AboutPage() {
       </h1>
 
       <div className="mt-8 flex flex-col gap-7 sm:flex-row sm:items-start sm:gap-10">
-        <AboutCharacter />
+        <ProfileAvatar />
         <div className="max-w-[56ch] space-y-4 text-pretty text-[16.5px] leading-[1.7] text-text-soft sm:text-[18px]">
           <p>{aboutIntro}</p>
           <p>{profile.location}</p>
         </div>
       </div>
 
-      <section className="relative mt-16 sm:mt-20">
-        <CompanionSurface id="about-1" height={56} offset={10} />
+      <section className="mt-16 sm:mt-20">
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Education
         </h2>
@@ -70,14 +67,11 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="relative mt-16 sm:mt-20">
-        <CompanionSurface id="about-2" height={56} offset={10} />
+      <section className="mt-16 sm:mt-20">
         <SkillsSection title="Skills" subtitle="What I use to build and fix things." />
       </section>
 
-      {/* Old /certifications deep link redirects to /about#certifications. */}
-      <section id="certifications" className="relative mt-16 scroll-mt-8 sm:mt-20">
-        <CompanionSurface id="about-cert" height={56} offset={10} />
+      <section id="certifications" className="mt-16 scroll-mt-8 sm:mt-20">
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Certifications
         </h2>
@@ -115,8 +109,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="relative mt-16 sm:mt-20">
-        <CompanionSurface id="about-3" height={56} offset={10} />
+      <section className="mt-16 sm:mt-20">
         <h2 className="font-mono text-[11px] font-normal uppercase tracking-label text-muted">
           Elsewhere
         </h2>

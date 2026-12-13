@@ -8,7 +8,6 @@ import {
   teaching,
 } from "@/data/experience";
 import { existingDocuments } from "@/lib/documents";
-import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export const metadata: Metadata = {
   title: "Experience",
@@ -50,8 +49,7 @@ export default function ExperiencePage() {
       </ol>
 
       {/* Kept at /experience#publications so the old deep link still lands here. */}
-      <section id="publications" className="relative mt-16 scroll-mt-8 sm:mt-20">
-        <CompanionSurface id="exp-1" height={56} offset={10} />
+      <section id="publications" className="mt-16 scroll-mt-8 sm:mt-20">
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Publications &amp; registered work
         </h2>
@@ -96,8 +94,7 @@ export default function ExperiencePage() {
       </section>
 
       {/* Old /leadership deep link redirects to /experience#leadership. */}
-      <section id="leadership" className="relative mt-16 scroll-mt-8 sm:mt-20">
-        <CompanionSurface id="exp-2" height={56} offset={10} />
+      <section id="leadership" className="mt-16 scroll-mt-8 sm:mt-20">
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Academic support &amp; leadership
         </h2>

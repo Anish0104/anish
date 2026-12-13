@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import StarWarsToggleSwitch from "@/components/ui/star-wars-toggle-switch";
 
 function getSnapshot() {
   return document.documentElement.classList.contains("dark");
@@ -40,10 +39,8 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     function forwardCapturedClick(event: MouseEvent) {
-      // Some browsers retarget clicks to <html> while its snapshot is on
-      // screen. Keep this switch responsive at its actual on-screen bounds.
       if (!activeTransition.current || event.target !== document.documentElement) return;
-      const toggle = document.querySelector<HTMLInputElement>("[data-theme-toggle] input");
+      const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
       if (!toggle) return;
       const bounds = toggle.getBoundingClientRect();
       if (
@@ -69,12 +66,10 @@ export default function ThemeToggle() {
     };
   }, []);
 
-  function setTheme(checked: boolean, toggle: HTMLInputElement) {
+  function setTheme(checked: boolean, toggle: HTMLElement) {
     const root = document.documentElement;
     const request = ++themeRequest.current;
     const interrupted = activeTransition.current !== null;
-    // Before a snapshot is ready, React may still show the previous checked
-    // state. A second click should reverse the pending request as well.
     const dark = interrupted && requestedTheme.current !== null
       ? !requestedTheme.current
       : checked;
@@ -91,14 +86,12 @@ export default function ThemeToggle() {
     root.style.removeProperty("--theme-toggle-height");
 
     function applyTheme() {
-      // A skipped transition can still run its update callback. Only the
-      // latest request may change the theme when someone toggles quickly.
       if (request !== themeRequest.current) return;
       root.classList.toggle("dark", dark);
       try {
         localStorage.setItem("theme", dark ? "dark" : "light");
       } catch {
-        // The switch still works when storage is unavailable.
+        // Storage can be unavailable in private browsing modes.
       }
     }
 
@@ -131,8 +124,6 @@ export default function ThemeToggle() {
     const bounds = toggle.getBoundingClientRect();
     const x = Math.max(0, Math.min(innerWidth, bounds.left + bounds.width / 2));
     const y = Math.max(0, Math.min(innerHeight, bounds.top + bounds.height / 2));
-    // A slightly flattened orbit, with enough overscan for its soft edge to
-    // clear every corner on tall phones and wide desktop screens.
     const radius = Math.hypot(
       Math.max(x, innerWidth - x),
       Math.max(y, innerHeight - y) / 0.88,
@@ -175,5 +166,47 @@ export default function ThemeToggle() {
     }
   }
 
-  return <StarWarsToggleSwitch checked={isDark} onCheckedChange={setTheme} />;
+  return (
+    <button
+      type="button"
+      data-theme-toggle=""
+      role="switch"
+      aria-checked={isDark}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={(e) => setTheme(!isDark, e.currentTarget)}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-text"
+    >
+      {isDark ? (
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      ) : (
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      )}
+    </button>
+  );
 }

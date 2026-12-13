@@ -9,14 +9,11 @@ const items = [
   { label: "projects", href: "/projects" },
   { label: "experience", href: "/experience" },
   { label: "resume", href: "/resume" },
-  { label: "terminal", href: "/terminal" },
   { label: "misc", href: "/misc" },
 ];
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
-  // The trailing-slash test keeps nested routes (/projects/vouch) active
-  // without letting /projects match a hypothetical /projects-archive.
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

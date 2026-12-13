@@ -52,16 +52,13 @@
   --font-hand: var(--font-caveat), "Bradley Hand", "Segoe Print", cursive;
 
   /*
-   * Desk-illustration palette. Object fills are explicit colours so the
-   * artwork keeps its identity (sky-blue laptop, green leaves, silver can);
-   * only the outline colour follows the theme via currentColor. The SVG is
-   * never inverted wholesale.
+   * Desk-illustration palette. Explicit object fills keep their identity across themes;
+   * outlines follow currentColor.
    */
   --il-surface: #ffffff;
   --il-laptop: #a8cbe6;
   --il-laptop-2: #8ab6d8;
   --il-laptop-hi: #d2e6f4;
-  --il-apple: #eaf3fb;
   --il-leaf-a: #7ba86a;
   --il-leaf-b: #689a59;
   --il-leaf-c: #8fba7c;
@@ -70,10 +67,6 @@
   --il-coffee: #6b4423;
   --il-coffee-top: #8a5c33;
   --il-glass: rgba(255, 255, 255, 0.55);
-  --il-can: #dbe0e5;
-  --il-can-2: #c0c7ce;
-  --il-can-hi: #f2f5f8;
-  --il-red: #c8102e;
   --il-pen-cap: #7c7f6e;
   --il-pen-grip: #9a9c88;
   --il-pen-label: #23252b;
@@ -114,7 +107,6 @@
   --il-laptop: #6e9ec4;
   --il-laptop-2: #5a88ae;
   --il-laptop-hi: #93bedd;
-  --il-apple: #c8dff2;
   --il-leaf-a: #5f8d51;
   --il-leaf-b: #4f7a44;
   --il-leaf-c: #6fa060;
@@ -123,10 +115,6 @@
   --il-coffee: #5b3b1f;
   --il-coffee-top: #77502e;
   --il-glass: rgba(255, 255, 255, 0.09);
-  --il-can: #9ba3ab;
-  --il-can-2: #7e868e;
-  --il-can-hi: #bcc4cc;
-  --il-red: #d6293f;
   --il-pen-cap: #6a6d5e;
   --il-pen-grip: #868873;
   --il-pen-label: #1a1c21;
@@ -137,8 +125,7 @@
 
 }
 
-/* Only animate the palette during an explicit theme change. The toggle has
- * its own rolling animation, and layout/companion movement is left alone. */
+/* Only animate the palette during an explicit theme change. */
 html[data-theme-transitioning] :where(body, body *):not(
   [data-theme-toggle],
   [data-theme-toggle] *,
@@ -196,8 +183,7 @@ html[data-theme-orbit="light"]::view-transition-old(root) {
   );
 }
 
-/* Daylight first opens around the droid, so its return roll stays visible
- * while the remaining night contracts. The edge stays softly feathered. */
+/* Theme reveal orbit transition. */
 html[data-theme-orbit="light"]::view-transition-old(root) {
   mask-image:
     radial-gradient(
@@ -483,9 +469,8 @@ html[data-theme-orbit="light"]::view-transition-old(root) {
 /*
  * The wall: plaster texture and window light.
  *
- * Rendered by `components/WallBackground`, behind everything, inside a
- * `[data-decorative]` wrapper that is aria-hidden, click-through and skipped
- * by the companion's obstacle detection.
+ * Rendered by `components/WallBackground`, behind everything inside a
+ * `[data-decorative]` wrapper.
  *
  * The two lighting treatments crossfade only when the theme changes. All
  * decorative layers are out of flow and cannot affect the page layout.

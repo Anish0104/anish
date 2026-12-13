@@ -3,9 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Tag from "@/components/Tag";
-import MagicTransform from "@/components/ui/magic-transform";
-import { projectTransforms } from "@/data/projectTransforms";
-import { getProject, githubUrl, projects } from "@/data/projects";
+import { coverAlt, getProject, githubUrl, projects } from "@/data/projects";
 
 type Params = { slug: string };
 
@@ -41,7 +39,6 @@ export default async function ProjectPage({
   if (!project) notFound();
 
   const repoUrl = githubUrl(project);
-  const transformConfig = projectTransforms[project.slug];
 
   return (
     <article className="mt-12 sm:mt-14">
@@ -69,7 +66,15 @@ export default async function ProjectPage({
         {project.summary}
       </p>
 
-      {/* Team */}
+      {project.role && (
+        <p className="mt-3 max-w-[64ch] text-[14.5px] leading-[1.6] text-muted sm:text-[15px]">
+          <span className="font-mono text-[12px] uppercase tracking-label text-text-soft">
+            Role:
+          </span>{" "}
+          {project.role}
+        </p>
+      )}
+
       {project.team && project.team.length > 0 && (
         <div className="mt-6 rounded-xl border border-border bg-surface-2/60 p-4 font-mono text-[12px] sm:p-5">
           <span className="uppercase tracking-wider text-muted">Team ({project.team.length}):</span>
@@ -79,7 +84,7 @@ export default async function ProjectPage({
 
       <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
         <a
-          href={project.links.find((l) => l.label.toLowerCase() === "github")?.href || repoUrl}
+          href={repoUrl}
           target="_blank"
           rel="noreferrer noopener"
           className={linkClass}
@@ -88,7 +93,7 @@ export default async function ProjectPage({
         </a>
         {project.demo ? (
           <a href={project.demo} target="_blank" rel="noreferrer noopener" className={linkClass}>
-            Live demo / Video<span aria-hidden="true" className="text-[10px]">↗</span>
+            Live demo<span aria-hidden="true" className="text-[10px]">↗</span>
           </a>
         ) : null}
         {project.links.map((link) => (
@@ -98,12 +103,20 @@ export default async function ProjectPage({
         ))}
       </div>
 
-      <section className="mt-8">
-        <MagicTransform
-          project={project}
-          config={transformConfig}
-        />
-      </section>
+      {project.cover ? (
+        <div className="relative mt-10 aspect-cover overflow-hidden rounded-2xl border border-border bg-surface-2">
+          <Image
+            src={project.cover.src}
+            alt={coverAlt(project.cover)}
+            width={1600}
+            height={1000}
+            priority
+            unoptimized={project.cover.src.endsWith(".gif")}
+            sizes="(max-width: 1100px) 100vw, 1040px"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      ) : null}
 
       <div className="mt-12 max-w-[68ch] space-y-12">
         {project.problem && (
@@ -148,7 +161,7 @@ export default async function ProjectPage({
         {project.decisions && project.decisions.length > 0 && (
           <section>
             <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              Key Design &amp; Architectural Decisions
+              Key Decisions
             </h2>
             <ul className="mt-4 space-y-3">
               {project.decisions.map((decision) => (
@@ -167,7 +180,7 @@ export default async function ProjectPage({
         {project.results && project.results.length > 0 && (
           <section>
             <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              Results &amp; Verification
+              Results
             </h2>
             <ul className="mt-4 space-y-3">
               {project.results.map((result) => (
@@ -180,35 +193,6 @@ export default async function ProjectPage({
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-
-        {project.screenshots && project.screenshots.length > 0 && (
-          <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              Demo Screens &amp; System Walkthrough
-            </h2>
-            <div className="mt-6 space-y-8">
-              {project.screenshots.map((screenshot) => (
-                <figure
-                  key={screenshot.src}
-                  className="overflow-hidden rounded-xl border border-border bg-surface-2"
-                >
-                  <div className="aspect-[1000/620] w-full overflow-hidden">
-                    <Image
-                      src={screenshot.src}
-                      alt={screenshot.caption}
-                      width={1000}
-                      height={620}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <figcaption className="border-t border-border bg-surface px-4 py-3 font-mono text-[12px] text-muted">
-                    {screenshot.caption}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
           </section>
         )}
 
