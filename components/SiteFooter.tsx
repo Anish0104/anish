@@ -1,5 +1,6 @@
 import { email, profile } from "@/data/profile";
 import CompanionSurface from "@/components/companion/CompanionSurface";
+import CompanionToggle from "@/components/companion/CompanionToggle";
 
 export default function SiteFooter() {
   const github = profile.links.find((l) => l.label === "GitHub");
@@ -40,7 +41,10 @@ export default function SiteFooter() {
             </>
           ) : null}
         </div>
-        <p className="font-mono text-[12px]">© 2026 Anish Shirodkar</p>
+        <div className="flex items-center gap-4">
+          <CompanionToggle />
+          <p className="font-mono text-[12px]">© 2026 Anish Shirodkar</p>
+        </div>
       </div>
     </footer>
   );

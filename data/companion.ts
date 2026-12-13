@@ -298,6 +298,11 @@ export const ROAMING_STATES: CompanionState[] = [
   "run",
   "wave",
   "dance",
+  // Page habits and easter eggs: coding, reading, lifting and batting.
+  "code",
+  "read",
+  "barbell",
+  "cricket",
   "climbReach",
   "climbLoop",
   "climbPullUp",

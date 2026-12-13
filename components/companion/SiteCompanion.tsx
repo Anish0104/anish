@@ -4,6 +4,7 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CompanionDebug from "./CompanionDebug";
+import CompanionProps, { burstConfetti, launchBall, type PropKind } from "./CompanionProps";
 import CompanionSprite from "./CompanionSprite";
 import SpeechBubble from "./SpeechBubble";
 import { ABOUT_CHARACTER_ID } from "./ids";
@@ -14,6 +15,7 @@ import {
   DESCENT_ENABLED,
   DRAWN_WIDTH_RATIO,
   FALL_ENABLED,
+  GRAVITY,
   FALL_SCROLL_THRESHOLD,
   FALL_SIDE_BUFFER,
   GROUND_MARGIN,
@@ -57,6 +59,16 @@ import {
   type SurfaceGraph,
 } from "@/lib/companion-surfaces";
 import { useCompanionSuspension } from "@/lib/use-companion-suspension";
+import {
+  HIDDEN_EVENT,
+  KONAMI,
+  PROJECT_LINES,
+  greetLine,
+  newBrunswickWeather,
+  readHidden,
+  routeFavorite,
+  type Weather,
+} from "@/lib/companion-fun";
 
 /** Remembered for the session, so the greeting is not repeated per route. */
 const GREETED_KEY = "mini-anish-greeted";
@@ -96,7 +108,19 @@ const CLIMB_WANT_MS = 4000;
  * Exactly one of the three loops below runs at a time, so there is never a
  * second timer chain driving the same character.
  */
-type Phase = "surface" | "falling" | "grounded" | "held";
+type Phase = "surface" | "falling" | "grounded" | "held" | "thrown";
+
+/** A short action that interrupts whatever he is doing, then hands back. */
+type Act = {
+  pose: CompanionState;
+  ms: number;
+  text?: string;
+  textMs?: number;
+  face?: 1 | -1;
+  props?: PropKind[];
+  /** Plays even while another action is still running. */
+  force?: boolean;
+};
 
 
 /**
@@ -129,6 +153,7 @@ function HeaderPerch({
   isDesktop,
   state,
   bubble,
+  text = "Hi!",
 }: {
   /** The surname's own rect, in DOCUMENT coordinates. */
   box: { left: number; top: number; width: number };
@@ -137,6 +162,7 @@ function HeaderPerch({
   isDesktop: boolean;
   state: CompanionState;
   bubble: boolean;
+  text?: string;
 }) {
   // Solve the sprite size from the visible character width rather than the
   // other way round, so he measures the same against the letters at any size.
@@ -171,7 +197,7 @@ function HeaderPerch({
           aria-hidden="true"
           className="pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 whitespace-nowrap rounded-full bg-surface px-2 py-0.5 text-[10.5px] font-medium leading-none text-text shadow-card ring-1 ring-border"
         >
-          Hi!
+          {text}
         </span>
       ) : null}
       {/* Clipped to the upper body. Nothing is painted behind him, so the page
@@ -223,6 +249,10 @@ export default function SiteCompanion() {
   const [phase, setPhase] = useState<Phase>("surface");
   const [state, setState] = useState<CompanionState>("idle");
   const [facing, setFacing] = useState<1 | -1>(1);
+  const facingRef = useRef<1 | -1>(1);
+  useEffect(() => {
+    facingRef.current = facing;
+  }, [facing]);
   const [bubble, setBubble] = useState(false);
   const [bubbleSide, setBubbleSide] = useState<"left" | "right">("right");
   const [bubbleText, setBubbleText] = useState("Hi!");
@@ -234,11 +264,38 @@ export default function SiteCompanion() {
     offsetX: number;
     offsetY: number;
     lastX: number;
+    lastY: number;
     lastTime: number;
+    vx: number;
+    vy: number;
     moved: boolean;
+    /** Where he was before being picked up, so a tap can put him back. */
+    from: Phase;
   } | null>(null);
   const dragTiltRef = useRef(0);
   const scheduleRef = useRef<(ms: number) => void>(() => {});
+
+  /* Extras: hiding, props, weather, easter eggs. */
+  const [userHidden, setUserHidden] = useState(false);
+  const [propKinds, setPropKinds] = useState<PropKind[]>([]);
+  const propTimerRef = useRef<number | undefined>(undefined);
+  const [weather, setWeather] = useState<Weather>("clear");
+  const [surfing, setSurfing] = useState(false);
+  const [perchText, setPerchText] = useState("Hi!");
+  const tapTimesRef = useRef<number[]>([]);
+  const shotTimerRef = useRef<number | undefined>(undefined);
+  const busyUntilRef = useRef(0);
+  const performRef = useRef<(act: Act) => boolean>(() => false);
+  const groundActRef = useRef<((act: Act) => boolean) | null>(null);
+  const throwVRef = useRef({ vx: 0, vy: 0 });
+  const pathRef = useRef(pathname);
+  const atHeaderRef = useRef(false);
+
+  const showProps = useCallback((kinds: PropKind[], ms: number) => {
+    window.clearTimeout(propTimerRef.current);
+    setPropKinds(kinds);
+    propTimerRef.current = window.setTimeout(() => setPropKinds([]), ms);
+  }, []);
 
   const say = useCallback((text: string, durationMs = 1800) => {
     setBubbleText(text);
@@ -806,10 +863,10 @@ export default function SiteCompanion() {
   }, [headerBox]);
 
   const isHome = pathname === "/";
-  const atHeader = isHome && headerBox !== null && !aboutVisible;
+  const atHeader = isHome && headerBox !== null && !aboutVisible && !userHidden;
   const hasSurface = current >= 0;
   const offSurface = phase !== "surface";
-  const hidden = aboutVisible || (!hasSurface && !offSurface);
+  const hidden = userHidden || aboutVisible || (!hasSurface && !offSurface);
   const running =
     mounted &&
     !reducedMotion &&
@@ -883,13 +940,277 @@ export default function SiteCompanion() {
     };
   }, [atHeader, headerInView, headerGreeted, reducedMotion, tabVisible, overlayOpen]);
 
+  /* ---------------- extras ---------------- */
+
+  useEffect(() => {
+    pathRef.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    atHeaderRef.current = atHeader;
+  }, [atHeader]);
+
+  // The footer switch, remembered across visits.
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setUserHidden(readHidden()));
+    const onChange = (event: Event) => setUserHidden(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener(HIDDEN_EVENT, onChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(HIDDEN_EVENT, onChange);
+    };
+  }, []);
+
+  /**
+   * Plays a short action over whatever he is doing, then hands control back to
+   * the loop he was in. Refused mid climb, mid fall, while held or thrown, and
+   * while an earlier action is still playing unless it is forced.
+   */
+  useEffect(() => {
+    performRef.current = (act: Act) => {
+      if (!running || dragRef.current || climbYRef.current !== null) return false;
+      if (!act.force && performance.now() < busyUntilRef.current) return false;
+      const start = () => {
+        busyUntilRef.current = performance.now() + act.ms;
+        if (act.face) setFacing(act.face);
+        setPose(act.pose);
+        if (act.text) say(act.text, act.textMs ?? act.ms);
+        if (act.props) showProps(act.props, act.ms);
+      };
+      if (phaseRef.current === "surface") {
+        window.clearTimeout(timerRef.current);
+        if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+        targetRef.current = null;
+        onArriveRef.current = null;
+        start();
+        timerRef.current = window.setTimeout(() => {
+          setPose("idle");
+          scheduleRef.current(900);
+        }, act.ms);
+        return true;
+      }
+      if (phaseRef.current === "grounded" && groundActRef.current) {
+        return groundActRef.current({ ...act, force: true }) && (start(), true);
+      }
+      return false;
+    };
+  }, [running, say, setPose, showProps]);
+
+  // Konami code: a dance and confetti.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    let progress = 0;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      progress = key === KONAMI[progress] ? progress + 1 : key === KONAMI[0] ? 1 : 0;
+      if (progress < KONAMI.length) return;
+      progress = 0;
+      const rect = spriteRef.current?.getBoundingClientRect();
+      const danced = performRef.current({ pose: "dance", ms: 5200, text: "You found me! 🕺", force: true });
+      if (danced && rect) {
+        burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 3);
+        return;
+      }
+      burstConfetti(window.innerWidth / 2, window.innerHeight / 3);
+      if (atHeaderRef.current) {
+        setPerchPose("dance");
+        setPerchText("You found me!");
+        setPerchBubble(true);
+        window.setTimeout(() => {
+          setPerchBubble(false);
+          setPerchText("Hi!");
+          setPerchPose(HEADER_PEEK.idleState);
+        }, 4200);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mounted, reducedMotion]);
+
+  /** Where he is on screen right now, or null when he is not drawn. */
+  const spriteCenter = useCallback(() => {
+    const rect = spriteRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return null;
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, rect };
+  }, []);
+
+  // Hovering a project card: he turns to it and says something about it.
+  // Hovering the resume or email links: he holds up the resume or a letter.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    let pending: number | undefined;
+    let hovered: Element | null = null;
+    let lastAt = 0;
+    const lastByKey = new Map<string, number>();
+
+    const fire = (element: Element) => {
+      const now = performance.now();
+      if (now - lastAt < 5000) return;
+      const me = spriteCenter();
+      if (!me || me.y < -40 || me.y > window.innerHeight + 40) return;
+      const box = element.getBoundingClientRect();
+      const face: 1 | -1 = box.left + box.width / 2 >= me.x ? 1 : -1;
+
+      const slug = element.getAttribute("data-project-slug");
+      if (slug) {
+        const line = PROJECT_LINES[slug];
+        if (!line || now - (lastByKey.get(slug) ?? -Infinity) < 20000) return;
+        if (performRef.current({ pose: "wave", ms: 2600, text: line, textMs: 3000, face })) {
+          lastAt = now;
+          lastByKey.set(slug, now);
+        }
+        return;
+      }
+      const href = element.getAttribute("href") ?? "";
+      const isMail = href.startsWith("mailto:");
+      const key = isMail ? "mail" : "resume";
+      if (now - (lastByKey.get(key) ?? -Infinity) < 15000) return;
+      const done = performRef.current({
+        pose: "wave",
+        ms: 2800,
+        text: isMail ? "Say hi! I reply fast." : "My resume? Here you go!",
+        face,
+        props: [isMail ? "envelope" : "resume"],
+      });
+      if (done) {
+        lastAt = now;
+        lastByKey.set(key, now);
+      }
+    };
+
+    const onOver = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const target = event.target as Element | null;
+      const element =
+        target?.closest("[data-project-slug]") ??
+        target?.closest('a[href="/resume"], a[href^="/resume/"], a[href$=".pdf"], a[href^="mailto:"]') ??
+        null;
+      if (element === hovered) return;
+      hovered = element;
+      window.clearTimeout(pending);
+      if (element) pending = window.setTimeout(() => fire(element), 650);
+    };
+    document.addEventListener("pointerover", onOver);
+    return () => {
+      window.clearTimeout(pending);
+      document.removeEventListener("pointerover", onOver);
+    };
+  }, [mounted, reducedMotion, spriteCenter]);
+
+  // Turns to look at a cursor that lingers nearby while he is idle.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    let queued = false;
+    let lastX = 0;
+    let lastY = 0;
+    const look = () => {
+      queued = false;
+      if (stateRef.current !== "idle" || targetRef.current !== null || dragRef.current) return;
+      if (phaseRef.current !== "surface" && phaseRef.current !== "grounded") return;
+      const me = spriteCenter();
+      if (!me) return;
+      const dx = lastX - me.x;
+      if (Math.abs(dx) < 24 || Math.abs(dx) > 340 || Math.abs(lastY - me.y) > 260) return;
+      setFacing(dx > 0 ? 1 : -1);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(look);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [mounted, reducedMotion, spriteCenter]);
+
+  // Light and dark: a flashlight when the lights go out, a sun hat when they
+  // come back on.
+  useEffect(() => {
+    if (!mounted) return;
+    const root = document.documentElement;
+    let dark = root.classList.contains("dark");
+    const observer = new MutationObserver(() => {
+      const now = root.classList.contains("dark");
+      if (now === dark) return;
+      dark = now;
+      if (now) {
+        performRef.current({ pose: "idle", ms: 5200, text: "Who turned off the lights?", props: ["flashlight"], force: true });
+      } else {
+        performRef.current({ pose: "wave", ms: 4200, text: "Ahh, sunshine!", props: ["sunhat"], force: true });
+      }
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [mounted]);
+
+  // Weather in New Brunswick: an umbrella while it rains or snows there.
+  useEffect(() => {
+    if (!mounted) return;
+    let cancelled = false;
+    newBrunswickWeather().then((next) => {
+      if (!cancelled) setWeather(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted]);
+
+  useEffect(() => {
+    if (weather === "clear" || !running) return;
+    let said = false;
+    try {
+      said = sessionStorage.getItem("mini-anish-weather-said") === "1";
+    } catch {
+      // Say it anyway.
+    }
+    if (said) return;
+    const timer = window.setTimeout(() => {
+      const line = weather === "rain" ? "It's raining in New Brunswick ☔" : "It's snowing in New Brunswick ❄️";
+      if (performRef.current({ pose: "idle", ms: 3200, text: line })) {
+        try {
+          sessionStorage.setItem("mini-anish-weather-said", "1");
+        } catch {
+          // Fine.
+        }
+      }
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [weather, running]);
+
+  // A nudge toward the resume, once per visit, after a while on the site.
+  useEffect(() => {
+    if (!running) return;
+    let shown = false;
+    try {
+      shown = sessionStorage.getItem("mini-anish-resume-nudge") === "1";
+    } catch {
+      // Show it.
+    }
+    if (shown) return;
+    const timer = window.setTimeout(() => {
+      if (pathRef.current === "/resume") return;
+      if (performRef.current({ pose: "wave", ms: 3400, text: "Psst! My resume is up top.", props: ["resume"] })) {
+        try {
+          sessionStorage.setItem("mini-anish-resume-nudge", "1");
+        } catch {
+          // Fine.
+        }
+      }
+    }, 45000);
+    return () => window.clearTimeout(timer);
+  }, [running]);
+
   /* ---------------- behaviour ---------------- */
   useEffect(() => {
     if (!running || phase !== "surface") return;
     let cancelled = false;
 
     const showBubble = () => {
-      say("Hi!", 2200);
+      say(greetLine(), 2600);
     };
 
     const schedule = (ms: number) => {
@@ -1107,6 +1428,12 @@ export default function SiteCompanion() {
 
     function begin() {
       if (cancelled) return;
+      // An action is still playing (a shot, a dance): let it finish first.
+      const busyFor = busyUntilRef.current - performance.now();
+      if (busyFor > 0) {
+        schedule(busyFor + 60);
+        return;
+      }
 
       const surface = graphRef.current.surfaces[currentRef.current];
       if (!surface) {
@@ -1149,6 +1476,7 @@ export default function SiteCompanion() {
         lastKind: lastKindRef.current,
         roomAvailable: room,
         climbOptions,
+        favorite: routeFavorite(pathRef.current),
       });
       lastKindRef.current = activity.kind;
 
@@ -1179,7 +1507,7 @@ export default function SiteCompanion() {
       }
 
       if (activity.kind === "rest" || room < MIN_TRIP) {
-        setPose("idle");
+        setPose(activity.kind === "rest" ? activity.state : "idle");
         schedule(activity.kind === "rest" ? activity.ms : 1600);
         return;
       }
@@ -1425,6 +1753,7 @@ export default function SiteCompanion() {
       cancelled = true;
       window.clearTimeout(timer);
       if (raf) window.cancelAnimationFrame(raf);
+      setSurfing(false);
     };
 
     const airborne = () => {
@@ -1467,6 +1796,7 @@ export default function SiteCompanion() {
     const land = () => {
       // Crouch, then stand. Two frames and no rebound: the compression is the
       // whole of it.
+      setSurfing(false);
       setPose("fallLand");
       timer = window.setTimeout(() => {
         if (cancelled) return;
@@ -1528,6 +1858,11 @@ export default function SiteCompanion() {
       fallVRef.current = 0;
       modeRef.current = "viewport";
       setPose("fallRelease");
+      // Sometimes he rides the scroll down on a surfboard.
+      if (Math.random() < 0.4) {
+        setSurfing(true);
+        say(Math.random() < 0.5 ? "Surf's up! 🏄" : "Wheee!", 1600);
+      }
       place();
       timer = window.setTimeout(() => {
         if (cancelled) return;
@@ -1588,7 +1923,88 @@ export default function SiteCompanion() {
     }
     approach(plan.docX);
     return cleanup;
-  }, [running, phase, size, groundY, columnAt, place, setPose]);
+  }, [running, phase, size, groundY, columnAt, place, setPose, say]);
+
+  /* ---------------- thrown ---------------- */
+
+  /**
+   * Flung by the reader: projectile motion in viewport space, bouncing off
+   * the sides and top of the window and the ground, spinning with his speed,
+   * until a bounce is too small to matter. Then he lands and stays grounded.
+   */
+  useEffect(() => {
+    if (!running || phase !== "thrown") return;
+    let cancelled = false;
+    let raf: number | undefined;
+    let timer: number | undefined;
+    let last = performance.now();
+    let spin = 0;
+    let bounces = 0;
+    const velocity = throwVRef.current;
+
+    const settle = () => {
+      dragTiltRef.current = 0;
+      place();
+      setPose("fallLand");
+      say(bounces > 1 ? "Again! Again!" : "Again!", 1600);
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        setPose("idle");
+        setPhase("grounded");
+      }, sequenceDuration("fallLand"));
+    };
+
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      velocity.vy += GRAVITY * dt;
+      viewXRef.current += velocity.vx * dt;
+      feetYRef.current += velocity.vy * dt;
+
+      const half = charWidth * 0.4;
+      const right = window.innerWidth - half;
+      const ground = groundY();
+      if (viewXRef.current < half) {
+        viewXRef.current = half;
+        velocity.vx = -velocity.vx * 0.7;
+        bounces += 1;
+      } else if (viewXRef.current > right) {
+        viewXRef.current = right;
+        velocity.vx = -velocity.vx * 0.7;
+        bounces += 1;
+      }
+      if (feetYRef.current < size + 4) {
+        feetYRef.current = size + 4;
+        velocity.vy = Math.abs(velocity.vy) * 0.5;
+      }
+      if (feetYRef.current >= ground) {
+        feetYRef.current = ground;
+        if (Math.abs(velocity.vy) > 320) {
+          velocity.vy = -Math.abs(velocity.vy) * 0.45;
+          velocity.vx *= 0.75;
+          bounces += 1;
+        } else {
+          settle();
+          return;
+        }
+      }
+      if (Math.abs(velocity.vx) > 40) setFacing(velocity.vx > 0 ? 1 : -1);
+      spin += velocity.vx * dt * 0.8;
+      dragTiltRef.current = spin;
+      place();
+      raf = window.requestAnimationFrame(tick);
+    };
+
+    modeRef.current = "viewport";
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (raf) window.cancelAnimationFrame(raf);
+      dragTiltRef.current = 0;
+    };
+  }, [running, phase, charWidth, size, groundY, place, say, setPose]);
 
   /* ---------------- the ground ---------------- */
 
@@ -1873,6 +2289,16 @@ export default function SiteCompanion() {
       travel(viewXRef.current + direction * distance, () => rest(randomBetween(900, 2000)));
     }
 
+    // Lets a short action play on the ground, then rests and decides again.
+    groundActRef.current = (act: Act) => {
+      if (cancelled) return false;
+      window.clearTimeout(timer);
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = undefined;
+      timer = window.setTimeout(() => rest(600), act.ms);
+      return true;
+    };
+
     // Woken by an upward gesture rather than waiting for the next decision.
     groundWakeRef.current = () => {
       if (cancelled) return;
@@ -1898,11 +2324,12 @@ export default function SiteCompanion() {
     window.addEventListener("resize", onResize);
 
     place();
-    timer = window.setTimeout(decide, 420);
+    timer = window.setTimeout(decide, Math.max(420, busyUntilRef.current - performance.now() + 60));
 
     return () => {
       cancelled = true;
       groundWakeRef.current = null;
+      groundActRef.current = null;
       window.removeEventListener("resize", onResize);
       window.clearTimeout(timer);
       if (raf) window.cancelAnimationFrame(raf);
@@ -1919,13 +2346,44 @@ export default function SiteCompanion() {
 
     // 1. Tapped or clicked without drag -> playful greeting/dance reaction!
     if (!drag.moved) {
-      if (currentRef.current >= 0 && graphRef.current.surfaces[currentRef.current]) {
-        modeRef.current = "doc";
+      // A tap leaves him where he was: on the ground stays on the ground.
+      const onGround = drag.from === "grounded" || drag.from === "thrown";
+      if (onGround) {
+        feetYRef.current = groundY();
         place();
+        setPhase("grounded");
+      } else {
+        if (currentRef.current >= 0 && graphRef.current.surfaces[currentRef.current]) {
+          modeRef.current = "doc";
+          place();
+        }
+        setPhase("surface");
       }
-      setPhase("surface");
+
+      // Three quick taps: he plays a shot and the ball goes for six.
+      const tapNow = performance.now();
+      const taps = [...tapTimesRef.current.filter((t) => tapNow - t < 1200), tapNow];
+      tapTimesRef.current = taps;
+      if (taps.length >= 3) {
+        tapTimesRef.current = [];
+        setPose("cricket");
+        busyUntilRef.current = tapNow + 2300;
+        // The strike is the fourth frame: stance, backlift, top, then contact.
+        // Its own timer, because changing phase restarts the behaviour loop,
+        // which clears the shared one.
+        const strike = 520 + 220 + 190;
+        window.clearTimeout(shotTimerRef.current);
+        shotTimerRef.current = window.setTimeout(() => {
+          const rect = spriteRef.current?.getBoundingClientRect();
+          if (rect) launchBall(rect.left + rect.width * 0.75, rect.top + rect.height * 0.7, facingRef.current);
+          say("SIX! 🏏", 1800);
+          shotTimerRef.current = window.setTimeout(() => setPose("idle"), 1300);
+        }, strike);
+        return;
+      }
       const reactions: ("wave" | "dance")[] = ["wave", "dance", "wave"];
       const reaction = reactions[Math.floor(Math.random() * reactions.length)];
+      busyUntilRef.current = performance.now() + sequenceDuration(reaction) + 300;
       setPose(reaction);
       const pokePhrases = ["Hi!", "Hey there!", "👋", "Hehe!"];
       say(pokePhrases[Math.floor(Math.random() * pokePhrases.length)], 1800);
@@ -1936,7 +2394,18 @@ export default function SiteCompanion() {
       return;
     }
 
-    // 2. Dragged & dropped -> check destination
+    // 2. Thrown: fast enough on release and he flies, bouncing off the edges.
+    const flingSpeed = Math.hypot(drag.vx, drag.vy);
+    if (flingSpeed > 700 && !reducedMotion) {
+      const clamp = (v: number) => Math.max(-2200, Math.min(2200, v));
+      throwVRef.current = { vx: clamp(drag.vx), vy: clamp(drag.vy) };
+      setPose("fall");
+      say("Wheee!", 1400);
+      setPhase("thrown");
+      return;
+    }
+
+    // 3. Dragged & dropped -> check destination
     const docX = viewXRef.current + window.scrollX;
     const docFeet = feetYRef.current + window.scrollY;
     const ground = groundY();
@@ -1991,7 +2460,7 @@ export default function SiteCompanion() {
     setPose("fall");
     say("Whoops!", 1200);
     setPhase("falling");
-  }, [groundY, place, say, setPose]);
+  }, [groundY, place, say, setPose, reducedMotion]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -2023,8 +2492,12 @@ export default function SiteCompanion() {
       offsetX,
       offsetY,
       lastX: e.clientX,
+      lastY: e.clientY,
       lastTime: performance.now(),
+      vx: 0,
+      vy: 0,
       moved: false,
+      from: phaseRef.current,
     };
 
     setIsHeld(true);
@@ -2051,7 +2524,11 @@ export default function SiteCompanion() {
       const now = performance.now();
       const dt = Math.max(0.008, (now - drag.lastTime) / 1000);
       const speedX = (e.clientX - drag.lastX) / dt;
+      const speedY = (e.clientY - drag.lastY) / dt;
+      drag.vx = drag.vx * 0.5 + speedX * 0.5;
+      drag.vy = drag.vy * 0.5 + speedY * 0.5;
       drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
       drag.lastTime = now;
 
       // Ragdoll tilt based on horizontal drag speed
@@ -2103,6 +2580,7 @@ export default function SiteCompanion() {
           isDesktop={isDesktop}
           state={perchPose}
           bubble={perchBubble}
+          text={perchText}
         />
       ) : null}
       {hidden ? null : (
@@ -2116,16 +2594,37 @@ export default function SiteCompanion() {
               isHeld ? "cursor-grabbing scale-105" : "cursor-grab hover:scale-105"
             } transition-transform duration-150 p-2 -m-2`}
             onPointerDown={handlePointerDown}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "touch" || isHeld || stateRef.current !== "idle") return;
+              performRef.current({ pose: "wave", ms: sequenceDuration("wave") + 200, text: "👋", textMs: 1400 });
+            }}
           >
             <SpeechBubble text={bubbleText} visible={bubble} side={bubbleSide} />
-            <CompanionSprite
-              state={state}
-              height={size}
-              facing={facing}
-              paused={!running && !isHeld}
-              preloadStates={ROAMING_STATES}
-              frameIndex={climbFrame}
-            />
+            <div className="relative" style={{ width: charWidth, height: size }}>
+              <CompanionSprite
+                state={state}
+                height={size}
+                facing={facing}
+                paused={!running && !isHeld}
+                preloadStates={ROAMING_STATES}
+                frameIndex={climbFrame}
+              />
+              <CompanionProps
+                kinds={[
+                  ...propKinds,
+                  ...(surfing ? (["surfboard"] as PropKind[]) : []),
+                  ...(weather !== "clear" &&
+                  (phase === "surface" || phase === "grounded") &&
+                  ["idle", "walk", "run", "wave"].includes(state) &&
+                  !propKinds.includes("sunhat")
+                    ? (["umbrella"] as PropKind[])
+                    : []),
+                ]}
+                width={charWidth}
+                height={size}
+                facing={facing}
+              />
+            </div>
           </div>
         </div>
       )}

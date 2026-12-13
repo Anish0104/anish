@@ -86,8 +86,19 @@ export function nextActivity(options: {
   roomAvailable: number;
   /** Validated climbs leaving the current surface, by edge index. */
   climbOptions?: number[];
+  /** What he likes to do on this page, played instead of some rests. */
+  favorite?: CompanionState | null;
 }): Activity {
-  const { sinceLastGreetMs, lastKind, roomAvailable, climbOptions = [] } = options;
+  const { sinceLastGreetMs, lastKind, roomAvailable, climbOptions = [], favorite = null } = options;
+  const restState = (): CompanionState => (favorite && Math.random() < 0.6 ? favorite : "idle");
+  const restMs = (state: CompanionState) =>
+    state === "idle" ? randomBetween(REST.min, REST.max) : randomBetween(4200, 7600);
+
+  // His habit on this page (coding on Projects, reading on Books & art) gets a
+  // fair share of his time, ahead of climbing, so it is actually seen.
+  if (favorite && lastKind !== "rest" && Math.random() < 0.35) {
+    return { kind: "rest", state: favorite, ms: randomBetween(4200, 7600) };
+  }
 
   // A reachable climb is the most interesting thing available and the whole
   // reason the corridors exist, so take one most of the time it is offered.
@@ -103,11 +114,13 @@ export function nextActivity(options: {
 
   // Two trips in a row are fine, but a rest must follow eventually.
   if (lastKind === "travel" && Math.random() < 0.55) {
-    return { kind: "rest", state: "idle", ms: randomBetween(REST.min, REST.max) };
+    const state = restState();
+    return { kind: "rest", state, ms: restMs(state) };
   }
 
   if (roomAvailable < MIN_TRIP) {
-    return { kind: "rest", state: "idle", ms: randomBetween(REST.min, REST.max) };
+    const state = restState();
+    return { kind: "rest", state, ms: restMs(state) };
   }
 
   const wantsRun = Math.random() < 0.25;
