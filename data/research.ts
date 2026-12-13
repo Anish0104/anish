@@ -30,7 +30,7 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
       {
         slug: "aci",
         title: "How fast does adaptive conformal inference recover after time-series regime shifts?",
-        where: "Machine Learning II, Rutgers University (with Anand Patel and Santanu Agarwal)",
+        where: "Machine Learning II, Rutgers University",
         dates: "Sep 2026 – Dec 2026",
         summary:
           "Across 425 trained configurations, split conformal coverage fell to 52% and 43% after injected shifts and never recovered, while adaptive conformal inference returned to about 90%. With the LSTM, the largest step size recovered 7 to 19 times faster than the smallest. The cost is easy to miss: at the larger step sizes, 41–51% of post-shift intervals were infinite, and post-shift width grew from 1.07× to 2.53× that of an oracle.",

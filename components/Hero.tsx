@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { profile, resume } from "@/data/profile";
 import DeskIllustration, { CAN_IMAGE_PATH } from "./DeskIllustration";
+import GravityLetters from "@/components/ui/gravity-letters";
 
 export default function Hero() {
   return (
     <section className="mt-10 grid grid-cols-1 items-center gap-9 sm:mt-12 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
       <div>
-        <h1 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] text-text sm:text-[42px] lg:text-[50px]">
-          {profile.headline}
-        </h1>
+        <GravityLetters
+          text={profile.headline}
+          className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] text-text sm:text-[42px] lg:text-[50px]"
+        />
 
         <p className="mt-5 max-w-[50ch] text-pretty text-[16.5px] leading-[1.6] text-text-soft sm:text-[18px]">
           {profile.intro}

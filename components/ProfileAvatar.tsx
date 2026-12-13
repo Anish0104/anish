@@ -1,69 +1,32 @@
 import Image from "next/image";
-import { avatar } from "@/data/profile";
+import { avatar, photo } from "@/data/profile";
 
 /**
- * Avatar beside the bio on /about, preserving the image's natural aspect ratio.
+ * Photo beside the bio on /about, with the memoji tucked on its corner.
  */
 export default function ProfileAvatar() {
-  if (!avatar.available) return <AvatarPlaceholder />;
-
-  const image = (
-    <Image
-      src={avatar.path}
-      alt={avatar.alt}
-      width={avatar.width}
-      height={avatar.height}
-      priority
-      sizes="160px"
-      className="h-auto w-[110px] transition-transform duration-300 ease-out motion-safe:hover:-rotate-2 sm:w-[160px]"
-    />
-  );
-
   return (
-    <div className="shrink-0">
-      {avatar.hasNavyBackground ? (
-        <div className="inline-block overflow-hidden rounded-2xl bg-[#1b2340] p-1.5 shadow-card">
-          {image}
-        </div>
-      ) : (
-        image
-      )}
-    </div>
-  );
-}
-
-/**
- * Shown only while the real asset is missing. Visibly a placeholder, which is better
- * than a broken image, and it cannot be mistaken for the artwork.
- */
-function AvatarPlaceholder() {
-  return (
-    <div className="shrink-0">
-      <div
-        className="flex w-[120px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-surface-2 p-3 text-center sm:w-[168px]"
-        style={{ aspectRatio: "1 / 1" }}
-      >
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-accent"
+    <div className="relative shrink-0 self-start">
+      <Image
+        src={photo.path}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        priority
+        sizes="(min-width: 640px) 220px, 170px"
+        className="h-auto w-[170px] rounded-2xl shadow-card sm:w-[220px]"
+      />
+      {avatar.available ? (
+        <Image
+          src={avatar.path}
+          alt=""
           aria-hidden="true"
-        >
-          <circle cx="12" cy="8.5" r="3.6" />
-          <path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0" />
-        </svg>
-        <p className="font-mono text-[9.5px] leading-snug text-muted sm:text-[10px]">
-          Memoji not
-          <br />
-          added yet
-        </p>
-      </div>
+          width={avatar.width}
+          height={avatar.height}
+          sizes="72px"
+          className="absolute -bottom-4 -right-5 h-auto w-[58px] rotate-6 drop-shadow-md transition-transform duration-300 ease-out motion-safe:hover:rotate-0 motion-safe:hover:scale-110 sm:w-[72px]"
+        />
+      ) : null}
     </div>
   );
 }
