@@ -8,6 +8,7 @@ import {
   teaching,
 } from "@/data/experience";
 import { existingDocuments } from "@/lib/documents";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export const metadata: Metadata = {
   title: "Experience",
@@ -42,7 +43,8 @@ export default function ExperiencePage() {
         ))}
       </ol>
 
-      <section id="publications" className="mt-16 scroll-mt-8 sm:mt-20">
+      <section id="publications" className="relative mt-16 scroll-mt-8 sm:mt-20">
+        <CompanionSurface id="exp-1" height={56} offset={10} />
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Copyright
         </h2>
@@ -86,7 +88,8 @@ export default function ExperiencePage() {
         </ul>
       </section>
 
-      <section id="leadership" className="mt-16 scroll-mt-8 sm:mt-20">
+      <section id="leadership" className="relative mt-16 scroll-mt-8 sm:mt-20">
+        <CompanionSurface id="exp-2" height={56} offset={10} />
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Academic support &amp; leadership
         </h2>

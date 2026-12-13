@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import MiscTabs from "@/components/MiscTabs";
 import { artworks } from "@/data/art";
 import { books } from "@/data/books";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export const metadata: Metadata = {
   title: "Misc",
@@ -20,7 +21,8 @@ export default function MiscPage() {
         What I&rsquo;m reading and what I&rsquo;ve been painting.
       </p>
 
-      <div className="mt-10">
+      <div className="relative mt-10">
+        <CompanionSurface id="misc-1" height={52} offset={8} />
         <MiscTabs books={books} artworks={artworks} />
       </div>
     </div>

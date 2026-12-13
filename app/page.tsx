@@ -5,13 +5,15 @@ import SkillsSection from "@/components/SkillsSection";
 import SectionHeading from "@/components/SectionHeading";
 import { experience } from "@/data/experience";
 import { featuredProjects } from "@/data/projects";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
 
-      <section className="mt-16 border-t border-border pt-12 sm:mt-20">
+      <section className="relative mt-16 border-t border-border pt-12 sm:mt-20">
+        <CompanionSurface id="home-1" height={56} offset={10} />
         <SectionHeading
           title="Things I’ve built"
           action={{ label: "All projects", href: "/projects" }}
@@ -25,11 +27,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mt-16 border-t border-border pt-12 sm:mt-20">
+      <section className="relative mt-16 border-t border-border pt-12 sm:mt-20">
+        <CompanionSurface id="home-skills" height={56} offset={10} />
         <SkillsSection />
       </section>
 
-      <section className="mt-16 border-t border-border pt-12 sm:mt-20">
+      <section className="relative mt-16 border-t border-border pt-12 sm:mt-20">
+        <CompanionSurface id="home-2" height={56} offset={10} />
         <SectionHeading
           title="Where I’ve worked"
           action={{ label: "All experience", href: "/experience" }}

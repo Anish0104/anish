@@ -5,6 +5,8 @@ import type { Project, ProjectCategory } from "@/data/projects";
 import { githubUrl } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import ReadmeDialog from "./ReadmeDialog";
+import CompanionSurface from "@/components/companion/CompanionSurface";
+import CompanionClimbEdge from "@/components/companion/CompanionClimbEdge";
 
 /**
  * Owns the single README dialog for the grid.
@@ -63,10 +65,21 @@ export default function ProjectGallery({
       <div
         className={
           columns === 3
-            ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            : "grid grid-cols-1 gap-6 md:grid-cols-2"
+            ? "relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            : "relative grid grid-cols-1 gap-6 md:grid-cols-2"
         }
       >
+        {visible.length > 0
+          ? ["8%", "20%", "32%", "44%", "56%", "68%", "80%", "92%"].map((top, i) => (
+              <CompanionSurface key={top} id={`cards-${i}`} kind="cards" height={72} top={top} />
+            ))
+          : null}
+        {visible.length > 0 ? (
+          <>
+            <CompanionClimbEdge id="cards-left" side="left" />
+            <CompanionClimbEdge id="cards-right" side="right" />
+          </>
+        ) : null}
         {visible.map((project, index) => (
           <ProjectCard
             key={project.slug}

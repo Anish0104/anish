@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import GitHubStats from "@/components/GitHubStats";
 import ProjectGallery from "@/components/ProjectGallery";
 import { hackathons, projects } from "@/data/projects";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -22,7 +23,8 @@ export default function ProjectsPage() {
           repository and opens its README on the page.
         </p>
 
-        <div className="mt-10">
+        <div className="relative mt-10">
+          <CompanionSurface id="projects-1" height={52} offset={8} />
           <ProjectGallery projects={projects} showFilters priorityCount={2} headingLevel="h2" />
         </div>
       </section>

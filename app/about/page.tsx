@@ -6,6 +6,7 @@ import SkillsSection from "@/components/SkillsSection";
 import { aboutIntro, profile } from "@/data/profile";
 import { certifications, education } from "@/data/skills";
 import { existingDocuments } from "@/lib/documents";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 export const metadata: Metadata = {
   title: "About",
@@ -29,7 +30,8 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <section className="mt-16 sm:mt-20">
+      <section className="relative mt-16 sm:mt-20">
+        <CompanionSurface id="about-1" height={56} offset={10} />
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Education
         </h2>
@@ -64,11 +66,13 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="mt-16 sm:mt-20">
+      <section className="relative mt-16 sm:mt-20">
+        <CompanionSurface id="about-2" height={56} offset={10} />
         <SkillsSection title="Skills" subtitle="What I use to build and fix things." />
       </section>
 
-      <section id="certifications" className="mt-16 scroll-mt-8 sm:mt-20">
+      <section id="certifications" className="relative mt-16 scroll-mt-8 sm:mt-20">
+        <CompanionSurface id="about-cert" height={56} offset={10} />
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Certifications
         </h2>
@@ -106,7 +110,8 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="mt-16 sm:mt-20">
+      <section className="relative mt-16 sm:mt-20">
+        <CompanionSurface id="about-3" height={56} offset={10} />
         <h2 className="font-mono text-[11px] font-normal uppercase tracking-label text-muted">
           Elsewhere
         </h2>

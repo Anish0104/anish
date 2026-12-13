@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
+import SiteCompanion from "@/components/companion/SiteCompanion";
 import SiteFooter from "@/components/SiteFooter";
 import WallBackground from "@/components/WallBackground";
 import ThemeScript from "@/components/ThemeScript";
@@ -51,6 +52,7 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
+          <SiteCompanion />
         </div>
       </body>
     </html>
