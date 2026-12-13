@@ -387,7 +387,7 @@ export const projects: Project[] = [
       "LSTM",
       "Chronos",
     ],
-    links: [],
+    links: [{ label: "Report (PDF)", href: "/papers/aci-regime-shifts-report.pdf" }],
     cover: {
       src: "/images/projects/aci-regime-shifts.webp",
       kind: "figure",

@@ -1,12 +1,10 @@
-/**
- * Research, by status. Statuses are kept literal: nothing is called
- * published, submitted or accepted until it is.
- */
+/** Research: what is in progress and what came before. */
 
 export type ResearchItem = {
   slug: string;
   title: string;
-  status: string;
+  /** Shown next to the dates, e.g. "Manuscript in preparation". */
+  status?: string;
   where: string;
   dates: string;
   summary: string;
@@ -31,14 +29,23 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
       },
       {
         slug: "aci",
-        title: "Adaptive conformal prediction under time-series regime shifts",
-        status: "Course project, continuing as an independent study in Spring 2027",
-        where: "Machine Learning II, Rutgers University",
-        dates: "Sep 2026 – Present",
+        title: "How fast does adaptive conformal inference recover after time-series regime shifts?",
+        where: "Machine Learning II, Rutgers University (with Anand Patel and Santanu Agarwal)",
+        dates: "Sep 2026 – Dec 2026",
         summary:
-          "How quickly does adaptive conformal inference recover its target coverage after abrupt and gradual shifts in mean and variance, and what does that cost in interval width? Compared against split conformal, with conformalized quantile regression as a second score and Chronos as a second forecaster.",
-        methods: ["Conformal prediction", "ACI", "CQR", "LSTM", "Chronos", "Synthetic and real time series"],
-        links: [{ label: "Repository", href: "https://github.com/Anish0104/Aci-regime-shifts" }],
+          "Across 425 trained configurations, split conformal coverage fell to 52% and 43% after injected shifts and never recovered, while adaptive conformal inference returned to about 90%. With the LSTM, the largest step size recovered 7 to 19 times faster than the smallest. The cost is easy to miss: at the larger step sizes, 41–51% of post-shift intervals were infinite, and post-shift width grew from 1.07× to 2.53× that of an oracle.",
+        methods: [
+          "Conformal prediction",
+          "ACI",
+          "CQR",
+          "LSTM, GRU, MLP",
+          "Chronos",
+          "Synthetic, UCI and COVID-19 electricity load",
+        ],
+        links: [
+          { label: "Report (PDF)", href: "/papers/aci-regime-shifts-report.pdf" },
+          { label: "Repository", href: "https://github.com/Anish0104/Aci-regime-shifts" },
+        ],
       },
       {
         slug: "rubic",
@@ -49,22 +56,6 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
         summary:
           "Running region-of-interest Shannon entropy analysis on resting-state fMRI scans, as input to a brain-graph, brain-initialized transformer project.",
         methods: ["fMRI", "Shannon entropy", "ROI analysis", "Transformers"],
-        links: [],
-      },
-    ],
-  },
-  {
-    heading: "Next",
-    items: [
-      {
-        slug: "rashomon",
-        title: "When equally good models disagree: Rashomon sets for LLM abstention",
-        status: "Planning",
-        where: "Personal research",
-        dates: "2027",
-        summary:
-          "Many different models can be almost equally accurate on the same data. I want to test whether disagreement across that set is a useful signal for when a language model should decline to answer.",
-        methods: ["Rashomon sets", "Abstention", "LLM evaluation"],
         links: [],
       },
     ],
@@ -95,7 +86,10 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
         summary:
           "A BiLSTM with multi-head attention trained on historical observations and live ESP8266 sensor data. On 666 held-out days, rainfall RMSE was 11.7% better than a persistence baseline, with higher MAE; persistence was better on the other 3 targets.",
         methods: ["BiLSTM", "Multi-head attention", "ESP8266", "MQTT", "Firebase"],
-        links: [{ label: "Experience", href: "/experience" }],
+        links: [
+          { label: "Paper (PDF)", href: "/papers/smart-weather-forecasting-paper.pdf" },
+          { label: "Experience", href: "/experience" },
+        ],
       },
     ],
   },

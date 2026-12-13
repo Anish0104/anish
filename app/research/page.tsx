@@ -17,8 +17,7 @@ export default function ResearchPage() {
         Research
       </h1>
       <p className="mt-4 max-w-[60ch] text-pretty text-[16.5px] leading-[1.6] text-text-soft sm:text-[18px]">
-        What I am working on, what comes next, and what came before. Status is stated as it is:
-        nothing here is called published until it is.
+        What I&rsquo;m working on now, and what came before.
       </p>
 
       {research.map((group, index) => (
@@ -28,22 +27,18 @@ export default function ResearchPage() {
           <ul className="mt-4 border-b border-border">
             {group.items.map((item) => (
               <li key={item.slug} id={item.slug} className="scroll-mt-8 border-t border-border py-7">
-                <div className="flex flex-col gap-x-8 gap-y-1.5 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 className="max-w-[60ch] text-[18px] font-semibold leading-snug sm:text-[20px]">
-                    {item.title}
-                  </h3>
-                  <p className="shrink-0 font-mono text-[11.5px] text-faint sm:text-right">{item.dates}</p>
-                </div>
+                <h3 className="max-w-[60ch] text-[18px] font-semibold leading-snug sm:text-[20px]">{item.title}</h3>
                 <p className="mt-1.5 text-[14.5px] text-muted">{item.where}</p>
-                <p className="mt-3 inline-flex rounded-full border border-border px-3 py-1 font-mono text-[11.5px] text-text-soft">
-                  {item.status}
+                <p className="mt-1 font-mono text-[12px] text-faint">
+                  {item.dates}
+                  {item.status ? <span className="text-text-soft"> · {item.status}</span> : null}
                 </p>
                 <p className="mt-4 max-w-[68ch] text-[15.5px] leading-[1.65] text-text-soft">{item.summary}</p>
                 <p className="mt-3 font-mono text-[12px] text-faint">{item.methods.join(" · ")}</p>
                 {item.links.length > 0 ? (
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                     {item.links.map((link) =>
-                      link.href.startsWith("/") ? (
+                      link.href.startsWith("/") && !link.href.endsWith(".pdf") ? (
                         <Link key={link.href} href={link.href} className="link-underline font-mono text-[12.5px] text-accent">
                           {link.label} →
                         </Link>

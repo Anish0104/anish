@@ -124,7 +124,7 @@ function build(): Unit[] {
     for (const item of group.items) {
       const source = { label: item.title, href: `/research#${item.slug}` };
       const context = `${item.title} research ${item.where} ${item.methods.join(" ")}`;
-      addLine(`${item.title}: ${item.status}.`, `${context} status paper`, source);
+      if (item.status) addLine(`${item.title}: ${item.status}.`, `${context} status paper`, source);
       add(item.summary, context, source);
     }
   }
