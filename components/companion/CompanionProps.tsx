@@ -2,7 +2,16 @@
 
 import { spriteCanvas } from "@/data/companion";
 
-export type PropKind = "umbrella" | "sunhat" | "flashlight" | "resume" | "envelope" | "surfboard";
+export type PropKind =
+  | "umbrella"
+  | "sunhat"
+  | "flashlight"
+  | "resume"
+  | "envelope"
+  | "surfboard"
+  | "santa"
+  | "gradcap"
+  | "diya";
 
 /**
  * Small props drawn over Mini Anish, in the sprite's own 320x372 canvas
@@ -62,6 +71,31 @@ export default function CompanionProps({
           <ellipse cx="160" cy="78" rx="140" ry="24" fill="#f3d27a" stroke="#a8812c" strokeWidth="5" />
           <path d="M92 76 Q96 4 160 4 Q224 4 228 76 Z" fill="#f3d27a" stroke="#a8812c" strokeWidth="5" />
           <rect x="94" y="56" width="132" height="16" rx="5" fill="#d9413a" />
+        </g>
+      ) : null}
+      {kinds.includes("santa") ? (
+        <g transform="translate(0 18)">
+          <path d="M92 74 Q120 -6 214 18 Q252 30 262 74 Z" fill="#d6293a" stroke="#8f1420" strokeWidth="5" strokeLinejoin="round" />
+          <path d="M214 18 Q262 26 278 70" fill="none" stroke="#d6293a" strokeWidth="26" strokeLinecap="round" />
+          <circle cx="280" cy="80" r="18" fill="#ffffff" stroke="#c9ced6" strokeWidth="4" />
+          <rect x="80" y="64" width="166" height="28" rx="14" fill="#ffffff" stroke="#c9ced6" strokeWidth="4" />
+        </g>
+      ) : null}
+      {kinds.includes("gradcap") ? (
+        <g transform="translate(0 12)">
+          <rect x="108" y="44" width="104" height="40" rx="6" fill="#1d1f24" />
+          <polygon points="40,46 160,14 280,46 160,78" fill="#24272e" stroke="#0e0f12" strokeWidth="5" strokeLinejoin="round" />
+          <circle cx="160" cy="46" r="7" fill="#f5c542" />
+          <path d="M160 46 L246 62 L250 118" fill="none" stroke="#f5c542" strokeWidth="5" strokeLinecap="round" />
+          <rect x="242" y="112" width="16" height="26" rx="4" fill="#f5c542" />
+        </g>
+      ) : null}
+      {kinds.includes("diya") ? (
+        <g>
+          <path d="M70 120 Q52 146 70 162 Q88 146 70 120 Z" fill="#ffb43a" />
+          <path d="M70 134 Q62 148 70 157 Q78 148 70 134 Z" fill="#fff1a8" />
+          <path d="M30 166 Q70 214 110 166 Z" fill="#c4622d" stroke="#7a3412" strokeWidth="4" strokeLinejoin="round" />
+          <ellipse cx="70" cy="166" rx="40" ry="8" fill="#e2884a" stroke="#7a3412" strokeWidth="4" />
         </g>
       ) : null}
       {kinds.includes("flashlight") ? (
@@ -144,5 +178,36 @@ export function burstConfetti(fromX: number, fromY: number) {
     );
     animation.onfinish = () => piece.remove();
     animation.oncancel = () => piece.remove();
+  }
+}
+
+/** Fireworks: a few coloured bursts high in the window. */
+export function launchFireworks(count = 3) {
+  const colors = ["#f5c542", "#d9413a", "#2f6fd6", "#3bb273", "#e86fd2"];
+  for (let b = 0; b < count; b += 1) {
+    window.setTimeout(() => {
+      const x = window.innerWidth * (0.2 + Math.random() * 0.6);
+      const y = window.innerHeight * (0.15 + Math.random() * 0.25);
+      const color = colors[b % colors.length];
+      for (let i = 0; i < 22; i += 1) {
+        const spark = document.createElement("div");
+        spark.setAttribute("aria-hidden", "true");
+        spark.style.cssText =
+          `position:fixed;left:0;top:0;width:5px;height:5px;border-radius:50%;background:${color};` +
+          `box-shadow:0 0 6px ${color};z-index:10000;pointer-events:none;`;
+        document.body.appendChild(spark);
+        const angle = (i / 22) * Math.PI * 2;
+        const r = 70 + Math.random() * 40;
+        const animation = spark.animate(
+          [
+            { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 1 },
+            { transform: `translate(${x + Math.cos(angle) * r}px, ${y + Math.sin(angle) * r + 30}px) scale(0.4)`, opacity: 0 },
+          ],
+          { duration: 1100 + Math.random() * 300, easing: "cubic-bezier(.1,.7,.3,1)" }
+        );
+        animation.onfinish = () => spark.remove();
+        animation.oncancel = () => spark.remove();
+      }
+    }, b * 450);
   }
 }

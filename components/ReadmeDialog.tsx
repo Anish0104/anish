@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import CompanionSprite from "@/components/companion/CompanionSprite";
+import { readHidden } from "@/lib/companion-fun";
 
 type ReadmePayload =
   | { status: "ok"; html: string; origin: "github" | "snapshot"; sourceUrl: string; githubUrl: string; title: string }
@@ -27,6 +29,12 @@ export default function ReadmeDialog({
   onClose: () => void;
 }) {
   const [state, setState] = useState<State>({ phase: "loading" });
+  // Mini Anish sits in the corner and reads along, unless the visitor hid him.
+  const [reader, setReader] = useState(false);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setReader(!readHidden()));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   // Where focus was before the dialog opened, so it can be handed back.
@@ -118,7 +126,12 @@ export default function ReadmeDialog({
         className="relative flex h-[92vh] w-full flex-col rounded-t-2xl border border-border bg-surface shadow-lift sm:h-[min(84vh,860px)] sm:max-w-3xl sm:rounded-2xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
-          <div className="min-w-0">
+          {reader ? (
+            <div className="-my-2 hidden shrink-0 sm:block" title="Mini Anish is reading along">
+              <CompanionSprite state="read" height={56} preloadStates={["read"]} />
+            </div>
+          ) : null}
+          <div className="min-w-0 flex-1">
             <h2 id="readme-title" className="text-[17px] font-semibold sm:text-[18px]">
               {title}
               <span className="ml-2 font-mono text-[11px] font-normal uppercase tracking-label text-faint">

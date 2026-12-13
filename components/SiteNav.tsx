@@ -8,6 +8,7 @@ const items = [
   { label: "about", href: "/about" },
   { label: "projects", href: "/projects" },
   { label: "experience", href: "/experience" },
+  { label: "research", href: "/research" },
   { label: "resume", href: "/resume" },
   { label: "misc", href: "/misc" },
 ];

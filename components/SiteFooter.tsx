@@ -1,5 +1,6 @@
 import { email, profile } from "@/data/profile";
 import CompanionSurface from "@/components/companion/CompanionSurface";
+import Badges from "@/components/companion/Badges";
 import CompanionToggle from "@/components/companion/CompanionToggle";
 
 export default function SiteFooter() {
@@ -42,6 +43,7 @@ export default function SiteFooter() {
           ) : null}
         </div>
         <div className="flex items-center gap-4">
+          <Badges />
           <CompanionToggle />
           <p className="font-mono text-[12px]">© 2026 Anish Shirodkar</p>
         </div>

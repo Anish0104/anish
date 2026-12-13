@@ -6,6 +6,7 @@ import { githubUrl } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import ReadmeDialog from "./ReadmeDialog";
 import CompanionSurface from "@/components/companion/CompanionSurface";
+import { FILTER_EVENT } from "@/lib/companion-fun";
 import CompanionClimbEdge from "@/components/companion/CompanionClimbEdge";
 
 /**
@@ -47,7 +48,13 @@ export default function ProjectGallery({
               <button
                 key={category}
                 type="button"
-                onClick={() => setFilter(category)}
+                onClick={(event) => {
+                  setFilter(category);
+                  const box = event.currentTarget.getBoundingClientRect();
+                  window.dispatchEvent(
+                    new CustomEvent(FILTER_EVENT, { detail: { category, x: box.left + box.width / 2 } })
+                  );
+                }}
                 aria-pressed={active}
                 className={`rounded-full border px-3.5 py-1.5 font-mono text-[11.5px] transition-colors ${
                   active

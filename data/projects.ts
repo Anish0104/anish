@@ -31,6 +31,8 @@ export type Project = {
   repoUrl?: string;
   branch: string;
   demo?: string;
+  /** Show the demo inside the project page. `sleeps` for hosts that spin down when idle. */
+  embed?: { sleeps?: boolean };
   summary: string;
   details: string[];
   stack: string[];
@@ -117,6 +119,7 @@ export const projects: Project[] = [
     repo: "campus-knowledge-assistant",
     branch: "main",
     demo: "https://campus-knowledge-assistant-dza6.onrender.com",
+    embed: { sleeps: true },
     summary:
       "Answers questions about Rutgers using public university documents. The language model selects a retrieved source sentence ID rather than authoring prose, and Python returns the exact source passage with its citation.",
     details: [
@@ -258,6 +261,7 @@ export const projects: Project[] = [
     repo: "SpaceApps",
     branch: "main",
     demo: "https://oxyflame.oxyflame.workers.dev",
+    embed: {},
     award: "Best Use of Science, NASA Space Apps Challenge 2026 (NYC)",
     role: "Built the AI pipeline: retrieval, Gemini answer drafting with citation validation, Cloudflare Worker, and web interface (team of 3).",
     summary:
@@ -298,6 +302,7 @@ export const projects: Project[] = [
     repo: "GoogleDeepmind",
     branch: "main",
     demo: "https://google-deepmind-sooty.vercel.app",
+    embed: {},
     role: "Built both managed agents (Investigator and Skeptic) and set up the repository.",
     summary:
       "Gemini 4 NYC hackathon project where multiple synced phone cameras record an event and each claim in a spoken account is labeled Supported, Contradicted by visible evidence, or Insufficient footage.",

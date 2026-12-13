@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import DemoEmbed from "@/components/DemoEmbed";
 import Tag from "@/components/Tag";
+import { writeupForProject } from "@/data/writeups";
 import { coverAlt, getProject, githubUrl, projects } from "@/data/projects";
 
 type Params = { slug: string };
@@ -39,6 +41,7 @@ export default async function ProjectPage({
   if (!project) notFound();
 
   const repoUrl = githubUrl(project);
+  const writeup = writeupForProject(project.slug);
 
   return (
     <article className="mt-12 sm:mt-14">
@@ -101,6 +104,11 @@ export default async function ProjectPage({
             {link.label}<span aria-hidden="true" className="text-[10px]">↗</span>
           </a>
         ))}
+        {writeup ? (
+          <Link href={`/write-ups/${writeup.slug}`} className={linkClass}>
+            Read the write-up<span aria-hidden="true">→</span>
+          </Link>
+        ) : null}
       </div>
 
       {project.cover ? (
@@ -136,6 +144,10 @@ export default async function ProjectPage({
             </figure>
           ))}
         </div>
+      ) : null}
+
+      {project.embed && project.demo ? (
+        <DemoEmbed url={project.demo} title={project.title} sleeps={project.embed.sleeps} />
       ) : null}
 
       <div className="mt-12 max-w-[68ch] space-y-12">

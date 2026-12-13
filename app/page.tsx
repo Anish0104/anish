@@ -1,3 +1,4 @@
+import AskBox from "@/components/AskBox";
 import ExperienceRow from "@/components/ExperienceRow";
 import Hero from "@/components/Hero";
 import ProjectGallery from "@/components/ProjectGallery";
@@ -11,6 +12,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <AskBox />
 
       <section className="relative mt-16 border-t border-border pt-12 sm:mt-20">
         <CompanionSurface id="home-1" height={56} offset={10} />

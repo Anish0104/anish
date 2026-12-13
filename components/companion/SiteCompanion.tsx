@@ -4,7 +4,8 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CompanionDebug from "./CompanionDebug";
-import CompanionProps, { burstConfetti, launchBall, type PropKind } from "./CompanionProps";
+import Astronaut from "./Astronaut";
+import CompanionProps, { burstConfetti, launchBall, launchFireworks, type PropKind } from "./CompanionProps";
 import CompanionSprite from "./CompanionSprite";
 import SpeechBubble from "./SpeechBubble";
 import { ABOUT_CHARACTER_ID } from "./ids";
@@ -60,8 +61,15 @@ import {
 } from "@/lib/companion-surfaces";
 import { useCompanionSuspension } from "@/lib/use-companion-suspension";
 import {
+  FILTER_EVENT,
   HIDDEN_EVENT,
   KONAMI,
+  countTowards,
+  recordPage,
+  seasonFor,
+  seasonLine,
+  unlockBadge,
+  type Season,
   PROJECT_LINES,
   greetLine,
   newBrunswickWeather,
@@ -290,6 +298,9 @@ export default function SiteCompanion() {
   const throwVRef = useRef({ vx: 0, vy: 0 });
   const pathRef = useRef(pathname);
   const atHeaderRef = useRef(false);
+  const [season, setSeason] = useState<Season>(null);
+  /** Runs him along his surface to a document x; set by the behaviour loop. */
+  const goToRef = useRef<(docX: number, then: () => void) => boolean>(() => false);
 
   const showProps = useCallback((kinds: PropKind[], ms: number) => {
     window.clearTimeout(propTimerRef.current);
@@ -1008,6 +1019,7 @@ export default function SiteCompanion() {
       if (progress < KONAMI.length) return;
       progress = 0;
       const rect = spriteRef.current?.getBoundingClientRect();
+      unlockBadge("konami");
       const danced = performRef.current({ pose: "dance", ms: 5200, text: "You found me! 🕺", force: true });
       if (danced && rect) {
         burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 3);
@@ -1138,6 +1150,7 @@ export default function SiteCompanion() {
       if (now === dark) return;
       dark = now;
       if (now) {
+        unlockBadge("night-owl");
         performRef.current({ pose: "idle", ms: 5200, text: "Who turned off the lights?", props: ["flashlight"], force: true });
       } else {
         performRef.current({ pose: "wave", ms: 4200, text: "Ahh, sunshine!", props: ["sunhat"], force: true });
@@ -1168,9 +1181,16 @@ export default function SiteCompanion() {
       // Say it anyway.
     }
     if (said) return;
-    const timer = window.setTimeout(() => {
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      if (attempts > 6) {
+        window.clearInterval(timer);
+        return;
+      }
       const line = weather === "rain" ? "It's raining in New Brunswick ☔" : "It's snowing in New Brunswick ❄️";
       if (performRef.current({ pose: "idle", ms: 3200, text: line })) {
+        window.clearInterval(timer);
         try {
           sessionStorage.setItem("mini-anish-weather-said", "1");
         } catch {
@@ -1178,7 +1198,7 @@ export default function SiteCompanion() {
         }
       }
     }, 6000);
-    return () => window.clearTimeout(timer);
+    return () => window.clearInterval(timer);
   }, [weather, running]);
 
   // A nudge toward the resume, once per visit, after a while on the site.
@@ -1203,6 +1223,120 @@ export default function SiteCompanion() {
     }, 45000);
     return () => window.clearTimeout(timer);
   }, [running]);
+
+  // Pages visited, for the Explorer badge. Counted even while he is hidden.
+  useEffect(() => {
+    if (mounted) recordPage(pathname);
+  }, [mounted, pathname]);
+
+  // The season, from the visitor's own date.
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setSeason(seasonFor()));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  // A seasonal greeting, once per visit.
+  useEffect(() => {
+    if (!season || !running) return;
+    let done = false;
+    try {
+      done = sessionStorage.getItem("mini-anish-season") === season;
+    } catch {
+      // Greet anyway.
+    }
+    if (done) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      if (attempts > 6) {
+        window.clearInterval(timer);
+        return;
+      }
+      const line = seasonLine(season);
+      if (!line) return;
+      const ok = performRef.current({
+        pose: "wave",
+        ms: 3400,
+        text: line,
+        props: season === "diwali" ? ["diya"] : undefined,
+      });
+      if (!ok) return;
+      window.clearInterval(timer);
+      if (season === "newyear" && !reducedMotion) launchFireworks(4);
+      try {
+        sessionStorage.setItem("mini-anish-season", season);
+      } catch {
+        // Fine.
+      }
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [season, running, reducedMotion]);
+
+  // Project filter: he runs over to the category that was picked.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    const onFilter = (event: Event) => {
+      const { category, x } = (event as CustomEvent<{ category: string; x: number }>).detail;
+      const line = category === "All" ? "Everything it is!" : `Ooh, ${category}!`;
+      const cheer = () => {
+        setPose("wave");
+        say(line, 1800);
+        busyUntilRef.current = performance.now() + 1700;
+        timerRef.current = window.setTimeout(() => {
+          setPose("idle");
+          scheduleRef.current(900);
+        }, 1700);
+      };
+      if (phaseRef.current === "surface" && goToRef.current(x + window.scrollX, cheer)) return;
+      const me = spriteCenter();
+      performRef.current({ pose: "wave", ms: 1800, text: line, face: me && x < me.x ? -1 : 1 });
+    };
+    window.addEventListener(FILTER_EVENT, onFilter);
+    return () => window.removeEventListener(FILTER_EVENT, onFilter);
+  }, [mounted, reducedMotion, say, setPose, spriteCenter]);
+
+  // GitHub: at his laptop if code was pushed today, a party for a streak.
+  useEffect(() => {
+    if (!running) return;
+    let shown = false;
+    try {
+      shown = sessionStorage.getItem("mini-anish-github") === "1";
+    } catch {
+      // Check anyway.
+    }
+    if (shown) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch("/api/activity");
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { today: number; streak: number };
+        if (data.today <= 0) return;
+        const streak = data.streak >= 5;
+        const ok = performRef.current({
+          pose: streak ? "dance" : "code",
+          ms: 4200,
+          text: streak ? `${data.streak}-day commit streak! 🔥` : "Shipped something today!",
+        });
+        if (!ok) return;
+        if (streak && !reducedMotion) {
+          const me = spriteCenter();
+          if (me) burstConfetti(me.x, me.y - 20);
+        }
+        try {
+          sessionStorage.setItem("mini-anish-github", "1");
+        } catch {
+          // Fine.
+        }
+      } catch {
+        // No activity check, no problem.
+      }
+    }, 9000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [running, reducedMotion, spriteCenter]);
 
   /* ---------------- behaviour ---------------- */
   useEffect(() => {
@@ -1264,6 +1398,14 @@ export default function SiteCompanion() {
       if (next < run.start || next > run.end) {
         xRef.current = Math.min(Math.max(next, run.start), run.end);
         place();
+        // Reached the end of the surface: still counts as arriving.
+        const onArrive = onArriveRef.current;
+        onArriveRef.current = null;
+        if (onArrive) {
+          targetRef.current = null;
+          onArrive();
+          return;
+        }
         finishTravel();
         return;
       }
@@ -1541,6 +1683,29 @@ export default function SiteCompanion() {
       }, 120);
     }
 
+    goToRef.current = (docX: number, then: () => void) => {
+      if (cancelled || climbYRef.current !== null || dragRef.current) return false;
+      if (!graphRef.current.surfaces[currentRef.current]) return false;
+      const span = walkableSpan(graphRef.current, currentRef.current);
+      const target = Math.min(Math.max(docX, span.start), span.end);
+      window.clearTimeout(timerRef.current);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      if (Math.abs(target - xRef.current) < 8) {
+        targetRef.current = null;
+        then();
+        return true;
+      }
+      setFacing(target > xRef.current ? 1 : -1);
+      targetRef.current = target;
+      onArriveRef.current = then;
+      gaitRef.current = "run";
+      travelStartRef.current = xRef.current;
+      setPose("run");
+      const startTime = performance.now();
+      rafRef.current = window.requestAnimationFrame((t) => step(t, startTime));
+      return true;
+    };
+
     let firstGreeting = false;
     try {
       if (!sessionStorage.getItem(GREETED_KEY)) {
@@ -1571,6 +1736,7 @@ export default function SiteCompanion() {
 
     return () => {
       cancelled = true;
+      goToRef.current = () => false;
       window.clearTimeout(kickoff);
       window.clearTimeout(timerRef.current);
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
@@ -2377,6 +2543,7 @@ export default function SiteCompanion() {
           const rect = spriteRef.current?.getBoundingClientRect();
           if (rect) launchBall(rect.left + rect.width * 0.75, rect.top + rect.height * 0.7, facingRef.current);
           say("SIX! 🏏", 1800);
+          unlockBadge("six");
           shotTimerRef.current = window.setTimeout(() => setPose("idle"), 1300);
         }, strike);
         return;
@@ -2399,6 +2566,7 @@ export default function SiteCompanion() {
     if (flingSpeed > 700 && !reducedMotion) {
       const clamp = (v: number) => Math.max(-2200, Math.min(2200, v));
       throwVRef.current = { vx: clamp(drag.vx), vy: clamp(drag.vy) };
+      countTowards("throws", 5, "fast-bowler");
       setPose("fall");
       say("Wheee!", 1400);
       setPhase("thrown");
@@ -2583,6 +2751,7 @@ export default function SiteCompanion() {
           text={perchText}
         />
       ) : null}
+      {pathname === "/projects/oxyflame" && !userHidden ? <Astronaut reducedMotion={reducedMotion} /> : null}
       {hidden ? null : (
         <div
           ref={spriteRef}
@@ -2613,6 +2782,12 @@ export default function SiteCompanion() {
                 kinds={[
                   ...propKinds,
                   ...(surfing ? (["surfboard"] as PropKind[]) : []),
+                  ...((season === "santa" || season === "gradcap") &&
+                  ["idle", "walk", "run", "wave"].includes(state) &&
+                  !propKinds.includes("sunhat") &&
+                  weather === "clear"
+                    ? ([season] as PropKind[])
+                    : []),
                   ...(weather !== "clear" &&
                   (phase === "surface" || phase === "grounded") &&
                   ["idle", "walk", "run", "wave"].includes(state) &&

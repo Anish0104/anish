@@ -122,3 +122,115 @@ export function writeHidden(hidden: boolean) {
   }
   window.dispatchEvent(new CustomEvent(HIDDEN_EVENT, { detail: hidden }));
 }
+
+/* ------------------------------------------------------------------ */
+/* Seasons                                                             */
+/* ------------------------------------------------------------------ */
+
+export type Season = "santa" | "newyear" | "diwali" | "gradcap" | null;
+
+/** Diwali (Lakshmi Puja) dates, checked against published 2026–2028 calendars. */
+const DIWALI = ["2026-11-08", "2027-10-29", "2028-10-17"];
+
+/** What he wears or carries for the visitor's current date. */
+export function seasonFor(now = new Date()): Season {
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  if ((month === 12 && day === 31) || (month === 1 && day === 1)) return "newyear";
+  if (month === 12) return "santa";
+  const time = now.getTime();
+  for (const date of DIWALI) {
+    const [y, m, d] = date.split("-").map(Number);
+    const center = new Date(y, m - 1, d).getTime();
+    if (Math.abs(time - center) <= 2.5 * 86400000) return "diwali";
+  }
+  // Graduation, May 16 2027: the cap goes on for the second half of May.
+  if (now.getFullYear() === 2027 && month === 5 && day >= 10) return "gradcap";
+  return null;
+}
+
+export function seasonLine(season: Season): string | null {
+  if (season === "santa") return "Ho ho ho! Happy holidays!";
+  if (season === "newyear") return "Happy New Year! 🎆";
+  if (season === "diwali") return "Happy Diwali! 🪔";
+  if (season === "gradcap") return "I graduated! 🎓";
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Badges                                                              */
+/* ------------------------------------------------------------------ */
+
+export const BADGES = [
+  { id: "explorer", name: "Explorer", hint: "Visit every page" },
+  { id: "fast-bowler", name: "Fast bowler", hint: "Throw Mini Anish 5 times" },
+  { id: "six", name: "Six!", hint: "Tap him three times fast" },
+  { id: "konami", name: "Old school", hint: "↑↑↓↓←→←→BA" },
+  { id: "night-owl", name: "Night owl", hint: "Turn the lights off" },
+  { id: "curious", name: "Curious", hint: "Ask a question about my work" },
+  { id: "cricketer", name: "Cricketer", hint: "Score 20 runs in the cricket game" },
+] as const;
+
+export type BadgeId = (typeof BADGES)[number]["id"];
+
+const BADGE_KEY = "mini-anish-badges";
+const COUNT_KEY = "mini-anish-counts";
+const PAGES_KEY = "mini-anish-pages";
+export const BADGE_EVENT = "mini-anish-badge";
+export const EXPLORER_PAGES = ["/", "/about", "/projects", "/experience", "/research", "/resume", "/misc"];
+
+function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Badges just will not persist.
+  }
+}
+
+export function unlockedBadges(): BadgeId[] {
+  return readJSON<BadgeId[]>(BADGE_KEY, []);
+}
+
+/** Unlocks a badge once and tells the page, so the toast can show. */
+export function unlockBadge(id: BadgeId) {
+  const have = unlockedBadges();
+  if (have.includes(id)) return;
+  const next = [...have, id];
+  writeJSON(BADGE_KEY, next);
+  window.dispatchEvent(new CustomEvent(BADGE_EVENT, { detail: { id, all: next.length === BADGES.length } }));
+}
+
+/** Counts something (throws) and unlocks a badge at a threshold. */
+export function countTowards(counter: string, threshold: number, id: BadgeId) {
+  const counts = readJSON<Record<string, number>>(COUNT_KEY, {});
+  counts[counter] = (counts[counter] ?? 0) + 1;
+  writeJSON(COUNT_KEY, counts);
+  if (counts[counter] >= threshold) unlockBadge(id);
+}
+
+/** Records a visited page and unlocks Explorer once every main page is seen. */
+export function recordPage(pathname: string) {
+  if (!EXPLORER_PAGES.includes(pathname)) return;
+  const seen = new Set(readJSON<string[]>(PAGES_KEY, []));
+  seen.add(pathname);
+  writeJSON(PAGES_KEY, [...seen]);
+  if (EXPLORER_PAGES.every((p) => seen.has(p))) unlockBadge("explorer");
+}
+
+/* ------------------------------------------------------------------ */
+/* Events between components                                           */
+/* ------------------------------------------------------------------ */
+
+/** Fired by the project filter: which category, and where its button is. */
+export const FILTER_EVENT = "mini-anish-filter";
+/** Fired to open the cricket game from anywhere. */
+export const GAME_EVENT = "mini-anish-game";
