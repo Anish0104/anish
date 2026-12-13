@@ -21,7 +21,7 @@ npm run typecheck            # tsc --noEmit
 | --- | --- |
 | `/` | Hero, four featured projects, skills, experience preview |
 | `/about` | Bio and avatar, education, skills, certifications |
-| `/projects` | All thirteen projects, category filters, hackathons, GitHub contribution calendar |
+| `/projects` | All fourteen projects, category filters, hackathons, GitHub contribution calendar |
 | `/projects/[slug]` | Individual project detail |
 | `/experience` | Roles, copyright registration, teaching and leadership |
 | `/resume` | PDF view / download / desktop preview |
