@@ -33,9 +33,6 @@ export default function AboutPage() {
         <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[30px]">
           Education
         </h2>
-        <p className="mt-3 max-w-[62ch] text-[14.5px] leading-[1.6] text-muted sm:text-[15px]">
-          Course names below are a selection, not a full transcript.
-        </p>
         <ul className="mt-6 border-b border-border">
           {education.map((entry) => (
             <li key={entry.institution} className="border-t border-border py-6">
