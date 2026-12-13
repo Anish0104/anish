@@ -6,6 +6,7 @@ import SiteCompanion from "@/components/companion/SiteCompanion";
 import SiteFooter from "@/components/SiteFooter";
 import WallBackground from "@/components/WallBackground";
 import ThemeScript from "@/components/ThemeScript";
+import CustomCursor from "@/components/CustomCursor";
 
 const caveat = Caveat({
   subsets: ["latin"],
@@ -54,6 +55,7 @@ export default function RootLayout({
           <SiteFooter />
           <SiteCompanion />
         </div>
+        <CustomCursor />
       </body>
     </html>
   );

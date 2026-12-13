@@ -625,6 +625,7 @@ export default function GravityLetters({
       <canvas
         ref={canvasRef}
         className="block cursor-crosshair"
+        data-cursor="break me"
         onClick={handleCollapse}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
