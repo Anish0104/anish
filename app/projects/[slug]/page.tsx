@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DemoEmbed from "@/components/DemoEmbed";
-import Tag from "@/components/Tag";
+import LabNotebook from "@/components/notebook/LabNotebook";
 import { writeupForProject } from "@/data/writeups";
 import { coverAlt, getProject, githubUrl, projects } from "@/data/projects";
 
@@ -126,121 +126,11 @@ export default async function ProjectPage({
         </div>
       ) : null}
 
-      {project.screenshots && project.screenshots.length > 0 ? (
-        <div className="mt-6 space-y-6">
-          {project.screenshots.map((shot) => (
-            <figure key={shot.src}>
-              <div className="relative aspect-cover overflow-hidden rounded-2xl border border-border bg-surface-2">
-                <Image
-                  src={shot.src}
-                  alt={shot.caption}
-                  width={1600}
-                  height={1000}
-                  sizes="(max-width: 1100px) 100vw, 1040px"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <figcaption className="mt-2 text-[13px] text-muted">{shot.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      ) : null}
-
       {project.embed && project.demo ? (
         <DemoEmbed url={project.demo} title={project.title} sleeps={project.embed.sleeps} />
       ) : null}
 
-      <div className="mt-12 max-w-[68ch] space-y-12">
-        {project.problem && (
-          <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              The Problem
-            </h2>
-            <p className="mt-3 text-[15px] leading-[1.7] text-text-soft sm:text-[16px]">
-              {project.problem}
-            </p>
-          </section>
-        )}
-
-        {project.challenge && (
-          <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              The Challenge
-            </h2>
-            <p className="mt-3 text-[15px] leading-[1.7] text-text-soft sm:text-[16px]">
-              {project.challenge}
-            </p>
-          </section>
-        )}
-
-        <section>
-          <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-            What it does
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {project.details.map((detail) => (
-              <li
-                key={detail}
-                className="flex gap-3 text-[15px] leading-[1.65] text-text-soft sm:text-[16px]"
-              >
-                <span aria-hidden="true" className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-accent" />
-                <span>{detail}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {project.decisions && project.decisions.length > 0 && (
-          <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              Key Decisions
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {project.decisions.map((decision) => (
-                <li
-                  key={decision}
-                  className="flex gap-3 text-[15px] leading-[1.65] text-text-soft sm:text-[16px]"
-                >
-                  <span aria-hidden="true" className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-accent" />
-                  <span>{decision}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {project.results && project.results.length > 0 && (
-          <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-              Results
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {project.results.map((result) => (
-                <li
-                  key={result}
-                  className="flex gap-3 text-[15px] leading-[1.65] text-text-soft sm:text-[16px]"
-                >
-                  <span aria-hidden="true" className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-accent" />
-                  <span>{result}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section>
-          <h2 className="font-mono text-[11px] uppercase tracking-label text-muted">
-            Built with
-          </h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {project.stack.map((item) => (
-              <li key={item}>
-                <Tag>{item}</Tag>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <LabNotebook project={project} />
 
       <p className="mt-16 border-t border-border pt-8">
         <Link href="/projects" className="link-underline font-mono text-[12.5px] text-accent">

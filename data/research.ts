@@ -10,6 +10,8 @@ export type ResearchItem = {
   summary: string;
   methods: string[];
   links: { label: string; href: string }[];
+  /** An interactive chart shown under the summary. */
+  viz?: "aci" | "roc";
 };
 
 export const research: { heading: string; items: ResearchItem[] }[] = [
@@ -26,6 +28,7 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
           "Fine-tuning a transformer on longitudinal patient histories to predict whether blood pressure is controlled at the next reading. Test AUC-ROC 0.728 and AUC-PR 0.846, about 2.7 points of AUC-ROC above an XGBoost baseline, with a 0.004 gap between validation and test.",
         methods: ["PyTorch", "BEHRT", "Masked-token pretraining", "Slurm on A100/L40S", "XGBoost baseline", "Subgroup analysis"],
         links: [{ label: "Write-up", href: "/write-ups/behrt-blood-pressure" }],
+        viz: "roc",
       },
       {
         slug: "aci",
@@ -46,6 +49,7 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
           { label: "Report (PDF)", href: "/papers/aci-regime-shifts-report.pdf" },
           { label: "Repository", href: "https://github.com/Anish0104/Aci-regime-shifts" },
         ],
+        viz: "aci",
       },
       {
         slug: "hallucination-survey",

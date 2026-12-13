@@ -234,3 +234,23 @@ export function recordPage(pathname: string) {
 export const FILTER_EVENT = "mini-anish-filter";
 /** Fired to open the cricket game from anywhere. */
 export const GAME_EVENT = "mini-anish-game";
+
+/* ---- Desk menu and the visitor's clock ---- */
+
+/** Fired when a desk object is hovered: Mini Anish walks over to it. */
+export const DESK_EVENT = "mini-anish-desk";
+
+export type Daypart = "morning" | "afternoon" | "evening" | "night";
+
+/** Same buckets as the inline script in ThemeScript. */
+export function daypartFor(hour: number): Daypart {
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 20) return "evening";
+  return "night";
+}
+
+/** Between midnight and 5am Mini Anish falls asleep at his keyboard. */
+export function isLateNight(hour: number): boolean {
+  return hour < 5;
+}

@@ -47,6 +47,8 @@ export type Project = {
   challenge?: string;
   decisions?: string[];
   results?: string[];
+  /** An interactive chart shown on the project page. */
+  viz?: "aci" | "margin";
 };
 
 export type HackathonEntry = {
@@ -115,6 +117,7 @@ export const projects: Project[] = [
       "Rutgers policy assistant that answers only with cited passages and declines when the docs don't cover a question.",
     category: "Retrieval & RAG",
     tags: ["FastAPI", "Ollama", "sentence-transformers"],
+    viz: "margin",
     featured: true,
     repo: "campus-knowledge-assistant",
     branch: "main",
@@ -366,6 +369,7 @@ export const projects: Project[] = [
       "Measures how fast Adaptive Conformal Inference recovers coverage after abrupt and gradual shifts, and at what interval-width cost.",
     category: "Machine learning",
     tags: ["PyTorch", "LSTM", "Conformal Prediction", "Chronos"],
+    viz: "aci",
     featured: false,
     repo: "Aci-regime-shifts",
     branch: "main",

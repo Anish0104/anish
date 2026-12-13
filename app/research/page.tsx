@@ -1,3 +1,5 @@
+import AciSimulator from "@/components/charts/AciSimulator";
+import RocCurve from "@/components/charts/RocCurve";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CompanionSurface from "@/components/companion/CompanionSurface";
@@ -35,6 +37,7 @@ export default function ResearchPage() {
                 </p>
                 <p className="mt-4 max-w-[68ch] text-[15.5px] leading-[1.65] text-text-soft">{item.summary}</p>
                 <p className="mt-3 font-mono text-[12px] text-faint">{item.methods.join(" · ")}</p>
+                {item.viz === "aci" ? <AciSimulator /> : item.viz === "roc" ? <RocCurve /> : null}
                 {item.links.length > 0 ? (
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                     {item.links.map((link) =>

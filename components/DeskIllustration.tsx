@@ -27,19 +27,69 @@ export const CAN_IMAGE_PATH = "/images/illustration/diet-coke-can.png";
  */
 const CAN_BOX = { x: 424, y: 127, w: 76, h: 125 };
 
+/**
+ * One clickable object on the desk. On the home page the desk is a menu:
+ * each object is a real link (so it works without JavaScript and with the
+ * keyboard), and its hover animation lives in globals.css under `.desk-*`.
+ * The handwritten tag that names the destination is drawn in SVG so it moves
+ * and scales with the drawing.
+ */
+function DeskLink({
+  interactive,
+  name,
+  href,
+  label,
+  tag,
+  children,
+}: {
+  interactive: boolean;
+  name: string;
+  href: string;
+  label: string;
+  tag: { x: number; y: number; text: string; anchor?: "start" | "middle" | "end" };
+  children: React.ReactNode;
+}) {
+  if (!interactive) return <g>{children}</g>;
+  return (
+    <a href={href} aria-label={label} data-desk={name} className={`desk-obj desk-${name}`}>
+      <title>{label}</title>
+      <g className="desk-obj-art">{children}</g>
+      <text
+        className="desk-tag"
+        x={tag.x}
+        y={tag.y}
+        textAnchor={tag.anchor ?? "start"}
+        fontFamily="var(--font-hand)"
+        fontSize="17"
+        fill="var(--accent)"
+        stroke="none"
+      >
+        {tag.text}
+      </text>
+    </a>
+  );
+}
+
 export default function DeskIllustration({
   className = "",
   canImage = null,
+  interactive = false,
+  previews = [],
 }: {
   className?: string;
   /** Path to the supplied can artwork, or null to draw the stand-in. */
   canImage?: string | null;
+  /** Make the objects links to the site's sections (home page only). */
+  interactive?: boolean;
+  /** Up to three project covers shown on the laptop's pop-up when hovered. */
+  previews?: string[];
 }) {
   return (
     <svg
       viewBox="0 0 505 380"
-      className={className}
-      role="img"
+      className={`desk-scene ${className}`}
+      role={interactive ? "group" : "img"}
+      overflow="visible"
       aria-label="A hand-drawn desk scene: a leafy green plant on a stack of books labelled Ideas, Build and A kinder web; an open sky-blue laptop; a glass mug half full of coffee; a silver diet cola can; an open notebook; a pen; and a small framed poster reading A more thoughtful internet."
       fill="none"
       stroke="currentColor"
@@ -63,17 +113,42 @@ export default function DeskIllustration({
           <stop offset="55%" stopColor="var(--il-can)" />
           <stop offset="100%" stopColor="var(--il-can-2)" />
         </linearGradient>
+        <radialGradient id="lampGlow" cx="0.5" cy="0" r="1">
+          <stop offset="0%" stopColor="#ffd98a" stopOpacity="0.55" />
+          <stop offset="60%" stopColor="#ffd98a" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#ffd98a" stopOpacity="0" />
+        </radialGradient>
+        <filter id="screenBlur" x="-30%" y="-80%" width="160%" height="260%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+        <clipPath id="previewClip">
+          <rect x="176" y="44" width="132" height="82" rx="6" />
+        </clipPath>
       </defs>
 
-      {/* ---------- sparkles ---------- */}
-      <g fill="currentColor" stroke="none" opacity="0.85">
+      {/* ---------- hanging lamp: only switched on in the evening and at night ---------- */}
+      <g className="desk-lamp" aria-hidden="true">
+        <path className="desk-lamp-glow" d="M236,58 L150,256 L344,256 L264,58 Z" fill="url(#lampGlow)" stroke="none" />
+        <path d="M250,-40 L250,38" strokeWidth="1.3" />
+        <path d="M232,58 Q236,40 250,38 Q264,40 268,58 Z" fill="var(--il-pen-cap)" />
+        <path className="desk-lamp-bulb" d="M243,58 Q250,66 257,58 Z" fill="#ffe7a3" strokeWidth="1" />
+      </g>
+
+      {/* ---------- sparkles (daytime) ---------- */}
+      <g className="desk-sparkles" fill="currentColor" stroke="none" opacity="0.85">
         <path d="M250,5 C251.65,13.25 252.75,14.35 261,16 C252.75,17.65 251.65,18.75 250,27 C248.35,18.75 247.25,17.65 239,16 C247.25,14.35 248.35,13.25 250,5 Z" />
         <path d="M212,48 C213.2,54 214,54.8 220,56 C214,57.2 213.2,58 212,64 C210.8,58 210,57.2 204,56 C210,54.8 210.8,54 212,48 Z" />
         <path d="M276,83 C277.05,88.25 277.75,88.95 283,90 C277.75,91.05 277.05,91.75 276,97 C274.95,91.75 274.25,91.05 269,90 C274.25,88.95 274.95,88.25 276,83 Z" />
       </g>
 
       {/* ---------- framed poster ---------- */}
-      <g>
+      <DeskLink
+        interactive={interactive}
+        name="poster"
+        href="/about"
+        label="About me"
+        tag={{ x: 314, y: 40, text: "about me", anchor: "end" }}
+      >
         <path
           d="M322,10 Q363,7 404,6 Q405,52 404,96 Q363,98 322,98 Q323,54 322,10 Z"
           fill="var(--il-surface)"
@@ -86,9 +161,16 @@ export default function DeskIllustration({
           <text x="331" y="75">internet</text>
         </g>
         <path d="M331,88 L352,88 M346.5,83 L352,88 L346.5,93" strokeWidth="1.2" />
-      </g>
+      </DeskLink>
 
-      {/* ---------- stacked books ---------- */}
+      {/* ---------- stacked books, with the plant on top ---------- */}
+      <DeskLink
+        interactive={interactive}
+        name="books"
+        href="/research"
+        label="Research"
+        tag={{ x: 8, y: 316, text: "research" }}
+      >
       <g>
         <path d="M8,268 Q74,265 140,262 L140,288 Q74,291 8,294 Z" fill="var(--il-surface)" />
         <path d="M8,274 Q74,271 140,268" strokeWidth="0.9" opacity="0.55" />
@@ -104,7 +186,7 @@ export default function DeskIllustration({
       </g>
 
       {/* ---------- plant ---------- */}
-      <g>
+      <g className="desk-plant">
         <g strokeWidth="1.3">
           <path d="M94,176 Q88,150 88,120" />
           <path d="M94,176 Q90,140 92,104" />
@@ -143,7 +225,25 @@ export default function DeskIllustration({
         <path d="M64,192 Q94,186 124,190" strokeWidth="1.1" opacity="0.6" />
       </g>
 
+      </DeskLink>
+
       {/* ---------- laptop: sky-blue MacBook Air ---------- */}
+      {/* screen light spilling over the lid's top edge, at night */}
+      <path
+        className="desk-screen-glow"
+        d="M156,150 Q227,141 298,132"
+        stroke="#bfe0ff"
+        strokeWidth="14"
+        filter="url(#screenBlur)"
+        aria-hidden="true"
+      />
+      <DeskLink
+        interactive={interactive}
+        name="laptop"
+        href="/projects"
+        label="Projects"
+        tag={{ x: 242, y: 38, text: "projects", anchor: "middle" }}
+      >
       <g>
         {/* lid, seen from the back */}
         <path
@@ -184,12 +284,37 @@ export default function DeskIllustration({
         </g>
       </g>
 
+      {interactive ? (
+        <g className="desk-preview" aria-hidden="true">
+          <rect x="172" y="40" width="140" height="90" rx="9" fill="var(--il-surface)" strokeWidth="1.4" />
+          <g clipPath="url(#previewClip)">
+            <rect x="176" y="44" width="132" height="82" fill="var(--il-laptop-hi)" stroke="none" />
+            {previews.slice(0, 3).map((src, i) => (
+              <image
+                key={src}
+                href={src}
+                x={176 + i * 44}
+                y="44"
+                width="44"
+                height="82"
+                preserveAspectRatio="xMidYMid slice"
+              />
+            ))}
+          </g>
+          <path d="M226,130 L242,146 L258,130" fill="var(--il-surface)" strokeWidth="1.4" />
+          <path d="M228,129.5 L256,129.5" stroke="var(--il-surface)" strokeWidth="2.5" />
+        </g>
+      ) : null}
+      </DeskLink>
+
       {/* ---------- desk line ---------- */}
       <path d="M148,256 Q292,268 497,252" strokeWidth="1.2" opacity="0.4" />
 
-      {/* ---------- coffee: glass mug, visibly half full ---------- */}
-      <g>
-        <g id="steam" strokeWidth="1.3" opacity="0.6">
+      {/* ---------- coffee: glass mug, visibly half full (cola at night) ---------- */}
+      <g className="desk-coffee">
+        {/* a wider hit area so hovering near the mug stirs the steam */}
+        <rect x="330" y="120" width="90" height="130" fill="transparent" stroke="none" />
+        <g id="steam" className="desk-steam" strokeWidth="1.3" opacity="0.6">
           <path className="steam-wisp" d="M352,170 C346,162 358,156 352,148 C347,141 356,135 352,129" />
           <path className="steam-wisp" d="M366,168 C360,160 372,154 366,146 C361,139 370,133 366,127" />
           <path className="steam-wisp" d="M380,170 C374,162 386,156 380,148 C375,141 384,135 380,129" />
@@ -218,6 +343,16 @@ export default function DeskIllustration({
           stroke="none"
         />
         <path d="M338,211 Q365,203 392,211" strokeWidth="1.1" opacity="0.5" />
+        {/* night: ice and fizz in the glass */}
+        <g className="desk-cola" aria-hidden="true">
+          <rect x="356" y="203" width="13" height="11" rx="2.5" fill="#e8f4fb" fillOpacity="0.85" strokeWidth="0.9" transform="rotate(-12 362 208)" />
+          <g fill="#f3d9c9" stroke="none">
+            <circle className="cola-bubble" cx="349" cy="236" r="1.4" />
+            <circle className="cola-bubble" cx="372" cy="238" r="1.1" />
+            <circle className="cola-bubble" cx="383" cy="232" r="1.3" />
+            <circle className="cola-bubble" cx="361" cy="240" r="1" />
+          </g>
+        </g>
         {/* cup outline drawn over the fill */}
         <path
           d="M335,177 C334,205 340,234 348,241 Q365,249 382,241 C390,234 396,205 395,177 Q365,169 335,177 Z"
@@ -239,6 +374,13 @@ export default function DeskIllustration({
       </g>
 
       {/* ---------- diet cola can ---------- */}
+      <DeskLink
+        interactive={interactive}
+        name="can"
+        href="/misc"
+        label="Books and art"
+        tag={{ x: 462, y: 276, text: "misc", anchor: "middle" }}
+      >
       {canImage ? (
         <image
           href={canImage}
@@ -286,6 +428,15 @@ export default function DeskIllustration({
         </g>
       )}
 
+      <g className="desk-fizz" aria-hidden="true" fill="none" strokeWidth="1">
+        <circle cx="448" cy="138" r="2" />
+        <circle cx="458" cy="150" r="1.5" />
+        <circle cx="466" cy="136" r="2.2" />
+        <circle cx="453" cy="152" r="1.2" />
+        <circle cx="462" cy="154" r="1.6" />
+      </g>
+      </DeskLink>
+
       {/* ---------- open notebook ---------- */}
       <g>
         <path
@@ -323,6 +474,13 @@ export default function DeskIllustration({
         the top-left down to the writing tip at the bottom-right. The barrel is
         a rotated group so the parts stay in line at any scale.
       */}
+      <DeskLink
+        interactive={interactive}
+        name="pen"
+        href="/write-ups"
+        label="Write-ups"
+        tag={{ x: 410, y: 372, text: "write-ups" }}
+      >
       <g transform="rotate(61 364 330)">
         {/* cap barrel */}
         <rect
@@ -397,6 +555,7 @@ export default function DeskIllustration({
           <path d="M356,374 L364,392 L372,374" fill="none" />
         </g>
       </g>
+      </DeskLink>
 
     </svg>
   );

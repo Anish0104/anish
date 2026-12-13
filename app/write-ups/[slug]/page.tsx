@@ -1,3 +1,5 @@
+import MarginToggle from "@/components/charts/MarginToggle";
+import RocCurve from "@/components/charts/RocCurve";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,6 +53,8 @@ export default async function WriteupPage({ params }: { params: Promise<Params> 
           </a>
         ))}
       </div>
+
+      {writeup.slug === "margin" ? <MarginToggle /> : writeup.slug === "behrt-blood-pressure" ? <RocCurve /> : null}
 
       <div className="mt-10 space-y-10">
         {writeup.sections.map((section) => (

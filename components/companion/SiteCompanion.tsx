@@ -62,6 +62,8 @@ import {
 import { useCompanionSuspension } from "@/lib/use-companion-suspension";
 import {
   FILTER_EVENT,
+  DESK_EVENT,
+  isLateNight,
   HIDDEN_EVENT,
   KONAMI,
   countTowards,
@@ -1294,6 +1296,71 @@ export default function SiteCompanion() {
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
   }, [mounted, reducedMotion, say, setPose, spriteCenter]);
+
+  // The desk menu: he walks over to whatever object is being pointed at.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    const lines: Record<string, string> = {
+      laptop: "Projects! Right this way.",
+      books: "My research corner.",
+      poster: "That's the about-me part.",
+      pen: "I wrote some of it down.",
+      can: "Hands off my Diet Coke!",
+    };
+    const onDesk = (event: Event) => {
+      const { name, x } = (event as CustomEvent<{ name: string; x: number }>).detail;
+      const line = lines[name];
+      if (!line || document.documentElement.hasAttribute("data-late")) return;
+      const me = spriteCenter();
+      const point = () => {
+        setPose("wave");
+        say(line, 1800);
+        busyUntilRef.current = performance.now() + 1700;
+        timerRef.current = window.setTimeout(() => {
+          setPose("idle");
+          scheduleRef.current(900);
+        }, 1700);
+      };
+      if (phaseRef.current === "surface" && goToRef.current(x + window.scrollX, point)) return;
+      performRef.current({ pose: "wave", ms: 1800, text: line, face: me && x < me.x ? -1 : 1 });
+    };
+    window.addEventListener(DESK_EVENT, onDesk);
+    return () => window.removeEventListener(DESK_EVENT, onDesk);
+  }, [mounted, reducedMotion, say, setPose, spriteCenter]);
+
+  // First visit to the home page: a hint that the desk is clickable.
+  useEffect(() => {
+    if (!running || pathname !== "/") return;
+    try {
+      if (sessionStorage.getItem("mini-anish-desk-hint")) return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (document.documentElement.hasAttribute("data-late")) return;
+      if (performRef.current({ pose: "wave", ms: 3600, text: "Psst. Everything on my desk is clickable." })) {
+        try {
+          sessionStorage.setItem("mini-anish-desk-hint", "1");
+        } catch {}
+      }
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [running, pathname]);
+
+  // Between midnight and 5am (the visitor's time) he falls asleep at his keyboard.
+  useEffect(() => {
+    if (!running) return;
+    const nap = () => {
+      if (!isLateNight(new Date().getHours())) return;
+      performRef.current({ pose: "code", ms: 26000, text: "Zzz… zzz…", textMs: 7000 });
+    };
+    const first = window.setTimeout(nap, 2500);
+    const timer = window.setInterval(nap, 27000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+    };
+  }, [running]);
 
   // GitHub: at his laptop if code was pushed today, a party for a streak.
   useEffect(() => {

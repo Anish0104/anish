@@ -6,6 +6,7 @@ import SiteCompanion from "@/components/companion/SiteCompanion";
 import SiteFooter from "@/components/SiteFooter";
 import WallBackground from "@/components/WallBackground";
 import ThemeScript from "@/components/ThemeScript";
+import DayPart from "@/components/DayPart";
 
 const caveat = Caveat({
   subsets: ["latin"],
@@ -39,6 +40,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={caveat.variable}>
       <body className="min-h-dvh bg-bg text-text">
         <ThemeScript />
+        <DayPart />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:font-mono focus:text-sm focus:text-accent focus:shadow-lift"
