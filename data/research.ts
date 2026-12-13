@@ -48,6 +48,17 @@ export const research: { heading: string; items: ResearchItem[] }[] = [
         ],
       },
       {
+        slug: "hallucination-survey",
+        title: "When Models Confabulate: A Survey of Hallucination in Large Language Models",
+        status: "Unpublished manuscript (sole author)",
+        where: "Independent work, Rutgers University",
+        dates: "2026",
+        summary:
+          "A survey of more than 110 papers. It separates faithfulness failures (the output contradicts or adds to the given context) from factuality failures (the output contradicts the world), and works through an example where a detector built for one gives the wrong signal on the other. It puts reported detection and mitigation numbers side by side, and gives code generation, machine translation, multimodal models, agents, and medical, legal and scientific use their own sections.",
+        methods: ["Literature review", "Hallucination detection", "RAG", "Calibration", "Human evaluation"],
+        links: [{ label: "Paper (PDF)", href: "/papers/llm-hallucination-survey.pdf" }],
+      },
+      {
         slug: "rubic",
         title: "Entropy analysis of resting-state fMRI for a brain-graph transformer",
         status: "Lab work",
