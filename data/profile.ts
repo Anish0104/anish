@@ -27,6 +27,7 @@ export const profile: Profile = {
       href: "https://www.linkedin.com/in/anish-shirodkar/",
       external: true,
     },
+    { label: "Devpost", href: "https://devpost.com/avs181", external: true },
     {
       label: "Email",
       href: `mailto:${email}`,
