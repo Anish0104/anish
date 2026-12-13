@@ -19,7 +19,7 @@ export const profile: Profile = {
   headline: "Hi, I’m Anish.",
   intro:
     "MS Computer Science student at Rutgers (May 2027), focused on ML and AI engineering. I work on clinical transformers, retrieval and agent evaluation.",
-  location: "Currently in New Brunswick. Previously, Mumbai.",
+  location: "Based in New Brunswick, NJ.",
   links: [
     { label: "GitHub", href: "https://github.com/Anish0104", external: true },
     {

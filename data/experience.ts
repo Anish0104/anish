@@ -46,18 +46,18 @@ export const experience: Experience[] = [
     source: "resume",
   },
   {
-    slug: "indian-meteorological-department",
+    slug: "imd",
     role: "ML Project Member (Academic Collaboration)",
     organization: "India Meteorological Department",
     dates: "Sep 2024 – Jun 2025",
-    location: "Gujarat, India",
+    location: "",
     summary:
       "BiLSTM with multi-head attention and ESP8266-to-Firebase IoT pipeline for Smart Weather Forecasting, registered as IP India copyright LD-20250175526 (2025).",
     highlights: [
       "Programmed ESP8266 sensor nodes in C++ that streamed readings over MQTT to Firebase.",
       "Built a BiLSTM with multi-head attention trained on historical observations plus live sensor data.",
       "Contributed to \"Smart Weather Forecasting\", registered with IP India as copyright LD-20250175526 (2025).",
-      "Built the data pipeline on 3,339 daily Mumbai observations with 17 features, using chronological train/val/test splits and training-only scaling.",
+      "Built the data pipeline on 3,339 daily observations with 17 features, using chronological train/val/test splits and training-only scaling.",
       "On 666 held-out days, rainfall RMSE was 11.7% better than a persistence baseline (with higher MAE); persistence was better on the other 3 targets.",
       "Built the forecast dashboard with Next.js, Chart.js and FastAPI.",
     ],
@@ -75,7 +75,7 @@ export const experience: Experience[] = [
     role: "Artificial Intelligence Intern",
     organization: "CognoRise InfoTech",
     dates: "April to May 2024",
-    location: "Mumbai, India",
+    location: "",
     summary:
       "Developed and optimised ML models for production, with experiments on preprocessing strategies and feature engineering pipelines.",
     highlights: [
@@ -137,7 +137,7 @@ export const teaching: TeachingEntry[] = [
     roles: [
       {
         course: "CS 205",
-        title: "Course Grader",
+        title: "Teaching Assistant",
         points: [
           "Graded weekly discrete mathematics assignments covering rules of inference and rational-exponent proofs.",
           "Coordinated with the course staff on consistent rubrics and clear feedback across submissions.",
@@ -145,7 +145,7 @@ export const teaching: TeachingEntry[] = [
       },
       {
         course: "CS 210",
-        title: "Course Grader",
+        title: "Teaching Assistant",
         points: [
           "Graded Python notebook assignments covering regular expressions, log parsing, and data analysis with pandas and matplotlib.",
           "Authored and loaded Canvas quiz content, including question groups, image-based code snippets, and numeric-answer questions, collaborating with the professor on drafting and review before publication.",

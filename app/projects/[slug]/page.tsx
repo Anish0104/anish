@@ -118,6 +118,26 @@ export default async function ProjectPage({
         </div>
       ) : null}
 
+      {project.screenshots && project.screenshots.length > 0 ? (
+        <div className="mt-6 space-y-6">
+          {project.screenshots.map((shot) => (
+            <figure key={shot.src}>
+              <div className="relative aspect-cover overflow-hidden rounded-2xl border border-border bg-surface-2">
+                <Image
+                  src={shot.src}
+                  alt={shot.caption}
+                  width={1600}
+                  height={1000}
+                  sizes="(max-width: 1100px) 100vw, 1040px"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-2 text-[13px] text-muted">{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : null}
+
       <div className="mt-12 max-w-[68ch] space-y-12">
         {project.problem && (
           <section>

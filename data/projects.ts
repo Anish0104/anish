@@ -1,6 +1,6 @@
 export type ProjectLink = { label: string; href: string };
 
-export type CoverKind = "screenshot" | "frame";
+export type CoverKind = "screenshot" | "frame" | "figure";
 
 export type ProjectCover = {
   src: string;
@@ -37,6 +37,7 @@ export type Project = {
   links: ProjectLink[];
   cover?: ProjectCover;
   award?: string;
+  screenshots?: { src: string; caption: string }[];
   tagline?: string;
   role?: string;
   team?: string[];
@@ -97,6 +98,12 @@ export const projects: Project[] = [
       "pytest",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/agent-evaluation-platform.webp",
+      kind: "frame",
+      alt: "Terminal output of the scripted agent comparison: the faulty agent passes the outcome check but fails the trajectory check.",
+      provenance: "Real output of scripts.compare_agents on refund_eligible_001, run locally Dec 12, 2026.",
+    },
   },
   {
     slug: "margin",
@@ -127,6 +134,12 @@ export const projects: Project[] = [
       "Docker",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/margin.webp",
+      kind: "screenshot",
+      alt: "Margin home page with a question about interlibrary loan typed into the search box.",
+      provenance: "Live demo on Render, captured Dec 12, 2026.",
+    },
   },
   {
     slug: "cerevia",
@@ -185,6 +198,18 @@ export const projects: Project[] = [
       "PostgreSQL",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/cerevia.webp",
+      kind: "screenshot",
+      alt: "Cerevia landing page with the tele-stroke network map.",
+      provenance: "Health-Hack web app run locally in demo-data mode, captured Dec 12, 2026.",
+    },
+    screenshots: [
+      {
+        src: "/images/projects/cerevia-command-center.webp",
+        caption: "Coordinator command center in demo-data mode: open consults, stage-limit breaches, the 90-minute coverage outlook and the ranked attention queue.",
+      },
+    ],
   },
   {
     slug: "semantic-search",
@@ -214,6 +239,12 @@ export const projects: Project[] = [
       "Docker",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/semantic-search.webp",
+      kind: "figure",
+      alt: "Bar chart of NDCG@10, MRR@10 and Recall@100 for BM25, the bi-encoder, and the bi-encoder with reranker.",
+      provenance: "Plotted from the results table in the semantic-search README.",
+    },
   },
   {
     slug: "oxyflame",
@@ -248,6 +279,12 @@ export const projects: Project[] = [
       "Gemini API",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/oxyflame.webp",
+      kind: "screenshot",
+      alt: "Oxyflame landing page asking how fire behaves in space, over NASA footage of Earth.",
+      provenance: "Live demo on Cloudflare Workers, captured Dec 12, 2026.",
+    },
   },
   {
     slug: "prism",
@@ -279,10 +316,46 @@ export const projects: Project[] = [
       "Vitest",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/prism.webp",
+      kind: "screenshot",
+      alt: "Prism landing page with camera positions and a claim labeled Supported.",
+      provenance: "Live demo on Vercel, captured Dec 12, 2026.",
+    },
+  },
+  {
+    slug: "breakframe",
+    number: "07",
+    title: "Breakframe",
+    blurb:
+      "Turns a sports or action clip into peak-moment, on-brand impact edits for social ads, then lets a room vote on the best cut.",
+    category: "Applied AI",
+    tags: ["TypeScript", "Vite", "Base44"],
+    featured: false,
+    repo: "breakframe",
+    repoUrl: "https://github.com/navneet404axl/breakframe",
+    branch: "main",
+    role: "Built the landing page, the warm-matte redesign of the studio, the five ballot cuts and dark mode.",
+    summary:
+      "Madison Avenue Media & Advertising Hackathon project (NYC, Dec 2026, Creative Department track). Finds the peak moment in a clip, renders it as a stylized impact frame in one of five looks, keeps copy inside brand guardrails, and runs an audience vote across A/B/C cuts.",
+    details: [
+      "Local video ingestion and motion analysis to find the peak moment, with five looks: Anime, Manga Impact, Painted Cel, Oil Paint and Retro Comic.",
+      "Phone capture pairs to the studio through a QR link, and uploads are checked against the pairing before they load.",
+      "An AI director proposes cuts and copy, and brand guardrails block banned words before anything can be approved.",
+      "Audience ballots vote on the A/B/C cuts, and approved creatives export as WebM.",
+    ],
+    stack: ["TypeScript", "Vite", "Base44", "Canvas", "WebM"],
+    links: [],
+    cover: {
+      src: "/images/projects/breakframe.webp",
+      kind: "screenshot",
+      alt: "Breakframe landing page with impact-frame cards in five looks.",
+      provenance: "Breakframe repo run locally with Vite, captured Dec 12, 2026.",
+    },
   },
   {
     slug: "aci-regime-shifts",
-    number: "07",
+    number: "08",
     title: "Adaptive Conformal Prediction under Regime Shifts",
     blurb:
       "Measures how fast Adaptive Conformal Inference recovers coverage after abrupt and gradual shifts, and at what interval-width cost.",
@@ -310,10 +383,16 @@ export const projects: Project[] = [
       "Chronos",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/aci-regime-shifts.webp",
+      kind: "figure",
+      alt: "Rolling coverage after mean and variance shifts: ACI recovers to target coverage while split conformal does not.",
+      provenance: "results/figures/rolling_coverage.png from the Aci-regime-shifts repo.",
+    },
   },
   {
     slug: "tracking-through-occlusion",
-    number: "08",
+    number: "09",
     title: "Tracking Through Occlusion",
     blurb:
       "Tracking moving objects behind barriers using recurrent spiking neural networks.",
@@ -349,7 +428,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vouch",
-    number: "09",
+    number: "10",
     title: "Vouch",
     blurb: "Scoped authorization and credential delegation for AI agents.",
     category: "AI agents",
@@ -376,10 +455,16 @@ export const projects: Project[] = [
       "Render",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/vouch.webp",
+      kind: "screenshot",
+      alt: "Vouch dashboard with audit log, policy counts and the demo scenario panel.",
+      provenance: "Live demo on Render, captured Dec 12, 2026.",
+    },
   },
   {
     slug: "skillgap",
-    number: "10",
+    number: "11",
     title: "SkillGap",
     blurb: "Résumé and job skill analysis with grounded interview practice.",
     category: "Applied AI",
@@ -404,10 +489,16 @@ export const projects: Project[] = [
       "Tailwind CSS",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/skillgap.webp",
+      kind: "screenshot",
+      alt: "SkillGap landing page.",
+      provenance: "Live site on Vercel, captured Dec 12, 2026.",
+    },
   },
   {
     slug: "vtrack",
-    number: "11",
+    number: "12",
     title: "VTrack",
     blurb: "Computer vision for traffic detection, tracking, and speed estimation.",
     category: "Computer vision",
@@ -446,7 +537,7 @@ export const projects: Project[] = [
   },
   {
     slug: "redirectiq",
-    number: "12",
+    number: "13",
     title: "RedirectIQ",
     blurb: "Standardized backend framework and reverse proxy benchmark.",
     category: "Systems & Performance",
@@ -476,10 +567,16 @@ export const projects: Project[] = [
       "Vite",
     ],
     links: [],
+    cover: {
+      src: "/images/projects/redirectiq.webp",
+      kind: "figure",
+      alt: "Throughput by framework at concurrency 1 to 500 for Node, Flask, Nginx and Apache.",
+      provenance: "frontend/public/benchmark-graphs/throughput_comparison.png from the RedirectIQ repo.",
+    },
   },
   {
     slug: "sunspot-transformer",
-    number: "13",
+    number: "14",
     title: "Sunspot Transformer",
     blurb: "A GPT-style decoder in PyTorch for monthly sunspot forecasting.",
     category: "Machine learning",
@@ -502,6 +599,12 @@ export const projects: Project[] = [
         href: "https://www.sidc.be/SILSO/monthlyssnplot",
       },
     ],
+    cover: {
+      src: "/images/projects/sunspot-transformer.webp",
+      kind: "figure",
+      alt: "Transformer predictions against actual monthly sunspot counts on the validation period.",
+      provenance: "Output plot from the sunspot-transformer notebook.",
+    },
   },
 ];
 
@@ -538,6 +641,7 @@ export const hackathons: HackathonEntry[] = [
 const COVER_PREFIX: Record<CoverKind, string> = {
   screenshot: "Screenshot.",
   frame: "Frame from the project's own output.",
+  figure: "Figure from the project's own results.",
 };
 
 export function coverAlt(cover: ProjectCover) {

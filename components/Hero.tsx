@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { profile, resume } from "@/data/profile";
-import DeskIllustration from "./DeskIllustration";
+import DeskIllustration, { CAN_IMAGE_PATH } from "./DeskIllustration";
 
 export default function Hero() {
   return (
@@ -63,7 +63,10 @@ export default function Hero() {
       </div>
 
       <div>
-        <DeskIllustration className="mx-auto w-full max-w-[380px] text-text lg:max-w-none" />
+        <DeskIllustration
+          className="mx-auto w-full max-w-[380px] text-text lg:max-w-none"
+          canImage={CAN_IMAGE_PATH}
+        />
       </div>
     </section>
   );
