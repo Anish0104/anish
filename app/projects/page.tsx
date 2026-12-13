@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import GitHubStats from "@/components/GitHubStats";
 import ProjectGallery from "@/components/ProjectGallery";
-import { projects } from "@/data/projects";
+import { hackathons, projects } from "@/data/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -25,6 +25,38 @@ export default function ProjectsPage() {
         <div className="mt-10">
           <ProjectGallery projects={projects} showFilters priorityCount={2} headingLevel="h2" />
         </div>
+      </section>
+
+      <section className="mt-16 border-t border-border pt-10 sm:mt-20">
+        <h2 className="text-[24px] font-semibold tracking-[-0.026em] sm:text-[28px]">
+          Hackathons
+        </h2>
+        <ul className="mt-5 divide-y divide-border border-y border-border">
+          {hackathons.map((item) => (
+            <li
+              key={item.name}
+              className="flex flex-col gap-x-6 gap-y-1 py-3.5 text-[14.5px] sm:flex-row sm:items-baseline sm:justify-between"
+            >
+              <div className="min-w-0">
+                <span className="font-semibold text-text">{item.name}</span>
+                <span className="text-muted">: {item.event}</span>
+                {item.award ? (
+                  <span className="ml-2 font-mono text-[11.5px] text-accent">
+                    ({item.award})
+                  </span>
+                ) : null}
+              </div>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="link-underline shrink-0 font-mono text-[12px] text-accent"
+              >
+                GitHub ↗
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <GitHubStats />

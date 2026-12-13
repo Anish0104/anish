@@ -2,15 +2,11 @@ import "server-only";
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { getProject, type Project } from "@/data/projects";
+import { getProject, githubOwnerAndRepo, githubUrl, type Project } from "@/data/projects";
 import { renderMarkdown } from "./markdown";
 
 const OWNER = "Anish0104";
 
-/**
- * READMEs are not all at README.md: casing and extensions vary between
- * repos, so candidates are tried in order.
- */
 const CANDIDATES = [
   "README.md",
   "readme.md",
@@ -27,7 +23,6 @@ export type ReadmeResult =
   | {
       status: "ok";
       html: string;
-      /** Where the bytes came from, surfaced in the dialog footer. */
       origin: "github" | "snapshot";
       sourceUrl: string;
       githubUrl: string;
@@ -37,20 +32,18 @@ export type ReadmeResult =
   | { status: "missing"; githubUrl: string; title: string }
   | { status: "error"; githubUrl: string; title: string; message: string };
 
-async function fetchFromGitHub(project: Project) {
+async function fetchFromGitHub(project: Project, owner: string, repo: string) {
   const token = process.env.GITHUB_TOKEN;
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.raw+json, text/plain",
     "User-Agent": "anishshirodkar.me",
   };
-  // Server-side only. Never inlined into client bundles, never NEXT_PUBLIC_.
   if (token) headers.Authorization = `Bearer ${token}`;
 
   for (const candidate of CANDIDATES) {
-    const url = `https://raw.githubusercontent.com/${OWNER}/${project.repo}/${project.branch}/${candidate}`;
+    const url = `https://raw.githubusercontent.com/${owner}/${repo}/${project.branch}/${candidate}`;
     const res = await fetch(url, {
       headers,
-      // Cached by the data cache; a GitHub outage falls back to the snapshot.
       next: { revalidate: 3600, tags: [`readme:${project.slug}`] },
     });
     if (res.ok) {
@@ -84,22 +77,23 @@ export async function getReadme(slug: string): Promise<ReadmeResult> {
     };
   }
 
-  const githubUrl = `https://github.com/${OWNER}/${project.repo}`;
+  const { owner, repo } = githubOwnerAndRepo(project);
+  const repoHref = githubUrl(project);
 
   let markdown: string | null = null;
   let origin: "github" | "snapshot" = "github";
   let candidate = "README.md";
-  let sourceUrl = `${githubUrl}#readme`;
+  let sourceUrl = `${repoHref}#readme`;
 
   try {
-    const live = await fetchFromGitHub(project);
+    const live = await fetchFromGitHub(project, owner, repo);
     if (live) {
       markdown = live.text;
       candidate = live.candidate;
-      sourceUrl = `${githubUrl}/blob/${project.branch}/${live.candidate}`;
+      sourceUrl = `${repoHref}/blob/${project.branch}/${live.candidate}`;
     }
   } catch {
-    // Network failure, so fall through to the committed snapshot.
+    // Fall back to committed snapshot on network errors.
   }
 
   if (!markdown) {
@@ -108,7 +102,7 @@ export async function getReadme(slug: string): Promise<ReadmeResult> {
   }
 
   if (!markdown) {
-    return { status: "missing", githubUrl, title: project.title };
+    return { status: "missing", githubUrl: repoHref, title: project.title };
   }
 
   try {
@@ -116,8 +110,8 @@ export async function getReadme(slug: string): Promise<ReadmeResult> {
       ? candidate.slice(0, candidate.lastIndexOf("/"))
       : "";
     const html = await renderMarkdown(markdown, {
-      owner: OWNER,
-      repo: project.repo,
+      owner,
+      repo,
       branch: project.branch,
       dir,
     });
@@ -126,14 +120,14 @@ export async function getReadme(slug: string): Promise<ReadmeResult> {
       html,
       origin,
       sourceUrl,
-      githubUrl,
+      githubUrl: repoHref,
       title: project.title,
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
     return {
       status: "error",
-      githubUrl,
+      githubUrl: repoHref,
       title: project.title,
       message: error instanceof Error ? error.message : "Could not render this README.",
     };
