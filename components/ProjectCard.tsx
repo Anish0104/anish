@@ -21,7 +21,7 @@ export default function ProjectCard({
   const isLive = Boolean(project.demo);
 
   return (
-    <article data-project-slug={project.slug} data-cursor="view" className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.4,0.5,1)] hover:border-text hover:shadow-[5px_5px_0_var(--text)] motion-safe:hover:-translate-x-0.5 motion-safe:hover:-translate-y-1">
+    <article data-project-slug={project.slug} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-all duration-300 hover:border-border-strong hover:shadow-lift motion-safe:hover:-translate-y-0.5">
       {cover ? (
         <div className="relative aspect-cover w-full overflow-hidden border-b border-border bg-surface-2">
           <Image

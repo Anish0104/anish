@@ -2762,7 +2762,6 @@ export default function SiteCompanion() {
             className={`relative pointer-events-auto select-none touch-none ${
               isHeld ? "cursor-grabbing scale-105" : "cursor-grab hover:scale-105"
             } transition-transform duration-150 p-2 -m-2`}
-            data-cursor={isHeld ? "wheee" : "drag me"}
             onPointerDown={handlePointerDown}
             onPointerEnter={(event) => {
               if (event.pointerType === "touch" || isHeld || stateRef.current !== "idle") return;

@@ -2,21 +2,15 @@ import Link from "next/link";
 import { profile, resume } from "@/data/profile";
 import DeskIllustration, { CAN_IMAGE_PATH } from "./DeskIllustration";
 import GravityLetters from "@/components/ui/gravity-letters";
-import HandNote from "./HandNote";
 
 export default function Hero() {
   return (
     <section className="mt-10 grid grid-cols-1 items-center gap-9 sm:mt-12 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
       <div>
-        <div className="relative">
-          <HandNote arrow="down-left" className="absolute -top-11 left-[15rem] rotate-[4deg] lg:left-[19rem]">
-            click me, I break
-          </HandNote>
-          <GravityLetters
+        <GravityLetters
           text={profile.headline}
-          className="font-display text-balance text-[38px] font-bold leading-[1.05] tracking-[-0.035em] text-text sm:text-[48px] lg:text-[58px]"
-          />
-        </div>
+          className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] text-text sm:text-[42px] lg:text-[50px]"
+        />
 
         <p className="mt-5 max-w-[50ch] text-pretty text-[16.5px] leading-[1.6] text-text-soft sm:text-[18px]">
           {profile.intro}

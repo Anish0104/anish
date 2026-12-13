@@ -169,7 +169,7 @@ export default function GravityLetters({
     }
 
     const computedFontFamily = computed.fontFamily || fontFamily;
-    ctx.font = `${computed.fontWeight || 600} ${fontSize}px ${computedFontFamily}`;
+    ctx.font = `600 ${fontSize}px ${computedFontFamily}`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
 
@@ -625,7 +625,6 @@ export default function GravityLetters({
       <canvas
         ref={canvasRef}
         className="block cursor-crosshair"
-        data-cursor="break me"
         onClick={handleCollapse}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
