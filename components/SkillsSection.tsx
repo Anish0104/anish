@@ -1,78 +1,5 @@
-"use client";
-
-import React from "react";
-
-export interface SkillCategory {
-  name: string;
-  skills: string[];
-}
-
-export const skillCategories: SkillCategory[] = [
-  {
-    name: "Languages",
-    skills: ["Python", "TypeScript", "JavaScript", "Go", "C", "C++", "SQL"],
-  },
-  {
-    name: "AI & ML",
-    skills: [
-      "PyTorch",
-      "TensorFlow",
-      "Hugging Face",
-      "Transformers",
-      "LLMs & RAG",
-      "Qdrant",
-      "ChromaDB",
-      "YOLOv8",
-      "OpenCV",
-      "scikit-learn",
-    ],
-  },
-  {
-    name: "Backend",
-    skills: [
-      "FastAPI",
-      "Node.js",
-      "Express",
-      "Flask",
-      "REST APIs",
-      "Socket.io",
-      "Supabase",
-      "Firebase",
-    ],
-  },
-  {
-    name: "Frontend",
-    skills: ["Next.js", "React", "Tailwind CSS", "Streamlit", "HTML5", "CSS3"],
-  },
-  {
-    name: "Databases",
-    skills: [
-      "PostgreSQL",
-      "Supabase (PostgreSQL + RLS)",
-      "MySQL",
-      "SQLite",
-      "MongoDB",
-      "Qdrant",
-    ],
-  },
-  {
-    name: "Tools & Cloud",
-    skills: [
-      "Docker",
-      "Git",
-      "Claude Code",
-      "Cursor",
-      "Linux",
-      "AWS",
-      "GCP",
-      "Vercel",
-    ],
-  },
-  {
-    name: "Hardware & IoT",
-    skills: ["ESP32", "Raspberry Pi", "Arduino", "Sensors", "MQTT"],
-  },
-];
+import Link from "next/link";
+import { skillGroups } from "@/data/skills";
 
 export default function SkillsSection({
   title = "Skills",
@@ -94,28 +21,43 @@ export default function SkillsSection({
         ) : null}
       </div>
 
-      {/* Structured, editorial card container matching the site theme */}
       <div className="mt-6 rounded-2xl border border-border bg-surface px-6 py-2 shadow-card sm:px-8 sm:py-3">
         <dl className="divide-y divide-border">
-          {skillCategories.map((category) => (
+          {skillGroups.map((group) => (
             <div
-              key={category.name}
-              className="grid grid-cols-1 gap-2.5 py-4 sm:grid-cols-[140px_1fr] sm:items-center sm:gap-6 sm:py-4.5"
+              key={group.id}
+              className="grid grid-cols-1 gap-2.5 py-4 sm:grid-cols-[175px_1fr] sm:items-start sm:gap-6 sm:py-4.5"
             >
-              <dt className="font-semibold text-[14.5px] text-text tracking-tight shrink-0 sm:text-[15.5px]">
-                {category.name}
+              <dt className="pt-0.5 font-semibold text-[14.5px] text-text tracking-tight shrink-0 sm:text-[15px]">
+                {group.label}
               </dt>
-              <dd>
+              <dd className="min-w-0">
                 <ul className="flex flex-wrap gap-2 sm:gap-2.5">
-                  {category.skills.map((skill) => (
+                  {group.items.map((skill) => (
                     <li
                       key={skill}
-                      className="inline-flex items-center rounded-lg border border-border/80 bg-surface-2 px-3 py-1 font-mono text-[12px] sm:text-[12.5px] font-medium text-text-soft transition-all duration-150 hover:border-border-strong hover:bg-surface hover:text-text cursor-default"
+                      className="inline-flex items-center rounded-lg border border-border/80 bg-surface-2 px-3 py-1 font-mono text-[12px] sm:text-[12.5px] font-medium text-text-soft transition-colors duration-150 hover:border-border-strong hover:bg-surface hover:text-text cursor-default"
                     >
                       {skill}
                     </li>
                   ))}
                 </ul>
+                {group.usedIn && group.usedIn.length > 0 ? (
+                  <p className="mt-2.5 font-mono text-[11.5px] text-faint">
+                    Used in{" "}
+                    {group.usedIn.map((project, i) => (
+                      <span key={project.slug}>
+                        {i > 0 ? ", " : ""}
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="link-underline text-accent"
+                        >
+                          {project.title}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                ) : null}
               </dd>
             </div>
           ))}
