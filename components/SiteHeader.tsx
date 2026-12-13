@@ -10,7 +10,7 @@ export default function SiteHeader() {
         <div className="min-w-0">
           <Link
             href="/"
-            className="text-[clamp(23px,7.2vw,28px)] font-semibold leading-none tracking-[-0.032em] sm:text-[36px]"
+            className="font-display text-[clamp(23px,7.2vw,28px)] font-semibold leading-none tracking-[-0.032em] sm:text-[36px]"
           >
             {profile.name.split(" ").map((word, i, all) =>
               i === all.length - 1 ? (

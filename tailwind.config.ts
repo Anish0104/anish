@@ -28,6 +28,7 @@ const config: Config = {
         sans: "var(--font-sans)",
         mono: "var(--font-mono)",
         hand: "var(--font-hand)",
+        display: "var(--font-display)",
       },
       maxWidth: {
         shell: "1100px",

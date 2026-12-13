@@ -675,3 +675,45 @@ html.has-cursor [contenteditable="true"] {
     transition: none;
   }
 }
+
+
+/* Display face for page and section titles. Body text stays on the system sans. */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display), var(--font-sans);
+  font-optical-sizing: auto;
+}
+
+/* Full-bleed bands are drawn with 100vw pseudo-elements; never let them scroll sideways. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Sticker stats on the home page. Colours stay light in both themes. */
+.sticker {
+  --sticker-ink: #1d1d1f;
+  color: var(--sticker-ink);
+  border: 2px solid var(--sticker-ink);
+  box-shadow: 4px 4px 0 var(--sticker-ink);
+  transition: rotate 350ms cubic-bezier(0.34, 1.6, 0.5, 1), translate 350ms cubic-bezier(0.34, 1.6, 0.5, 1), box-shadow 200ms;
+}
+.dark .sticker {
+  box-shadow: 4px 4px 0 #000;
+}
+.sticker:hover {
+  rotate: 0deg !important;
+  translate: -2px -3px;
+  box-shadow: 7px 7px 0 var(--sticker-ink);
+}
+.dark .sticker:hover {
+  box-shadow: 7px 7px 0 #000;
+}
+.sticker-sun { background: #ffe58a; }
+.sticker-mint { background: #b8ecd0; }
+.sticker-sky { background: #c9dcff; }
+.sticker-peach { background: #ffcfb3; }
+@media (prefers-reduced-motion: reduce) {
+  .sticker { transition: none; }
+}

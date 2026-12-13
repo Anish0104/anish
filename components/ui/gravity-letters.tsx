@@ -169,7 +169,7 @@ export default function GravityLetters({
     }
 
     const computedFontFamily = computed.fontFamily || fontFamily;
-    ctx.font = `600 ${fontSize}px ${computedFontFamily}`;
+    ctx.font = `${computed.fontWeight || 600} ${fontSize}px ${computedFontFamily}`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteCompanion from "@/components/companion/SiteCompanion";
@@ -12,6 +13,14 @@ const caveat = Caveat({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-caveat",
+});
+
+// Bricolage Grotesque (SIL OFL 1.1), self-hosted so the build never depends on Google Fonts.
+const display = localFont({
+  src: "./fonts/BricolageGrotesque.woff2",
+  weight: "200 800",
+  display: "swap",
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -37,7 +46,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={caveat.variable}>
+    <html lang="en" suppressHydrationWarning className={`${caveat.variable} ${display.variable}`}>
       <body className="min-h-dvh bg-bg text-text">
         <ThemeScript />
         <a
