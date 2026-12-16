@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { avatar, resume } from "@/data/profile";
+import { resume } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { shelf } from "@/data/shelf";
 import { writeups } from "@/data/writeups";
@@ -241,39 +240,31 @@ export default function Explorer() {
     }
   };
 
-  const panel = (
-    <>
-      <div className="flex items-center gap-3 px-1">
-        {avatar.available ? (
-          <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-[#c9b8ff] to-[#ffc6a8] p-[2px]">
-            <span className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-surface">
-              <Image src={avatar.path} alt="" width={40} height={42} className="h-9 w-auto" />
-            </span>
-          </span>
-        ) : null}
-        <div className="leading-tight">
-          <p className="text-[15px] font-semibold text-text">Anish</p>
-          <p className="font-mono text-[10.5px] tracking-[0.18em] text-faint">PORTFOLIO</p>
-        </div>
+  const card = (
+    <nav aria-label="Site" className="explorer-card">
+      <div className="flex items-center gap-1.5 border-b border-border px-3 pb-2.5 pt-1">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
+        <span className="ml-2 font-mono text-[12px] text-faint">explorer</span>
       </div>
-      <nav aria-label="Site" className="explorer-card mt-4">
-        <div className="flex items-center gap-1.5 border-b border-border px-3 pb-2.5 pt-1">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
-          <span className="ml-2 font-mono text-[12px] text-faint">explorer</span>
-        </div>
-        <div className="px-1.5 pb-2 pt-2">
-          <Tree entries={TREE} depth={0} pathname={pathname} section={section} openProject={openProject} onFile={onFile} />
-        </div>
-      </nav>
-    </>
+      <div className="px-1.5 pb-2 pt-2">
+        <Tree entries={TREE} depth={0} pathname={pathname} section={section} openProject={openProject} onFile={onFile} />
+      </div>
+    </nav>
   );
 
   return (
     <>
+      {/* Wide screens: the name (Mini Anish's perch) scrolls with the page;
+          the explorer card under it stays pinned. */}
       <aside className="explorer-desktop" aria-label="Site explorer">
-        {panel}
+        <div className="explorer-name">
+          <Link href="/" className="text-[38px] font-semibold leading-none tracking-[-0.034em] text-text">
+            Anish <span data-companion-home="">Shirodkar</span>
+          </Link>
+        </div>
+        <div className="explorer-sticky">{card}</div>
       </aside>
 
       <button
@@ -302,7 +293,8 @@ export default function Explorer() {
             <button type="button" onClick={() => setDrawer(false)} className="absolute right-3 top-3 rounded-full px-2 font-mono text-[12px] text-muted hover:text-text" aria-label="Close explorer">
               ✕
             </button>
-            {panel}
+            <p className="px-1 pr-8 text-[22px] font-semibold tracking-[-0.03em] text-text">Anish Shirodkar</p>
+            <div className="mt-4">{card}</div>
           </div>
         </div>
       ) : null}

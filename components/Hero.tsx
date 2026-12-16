@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { profile, resume } from "@/data/profile";
-import { CAN_IMAGE_PATH } from "./DeskIllustration";
-import DeskMenu from "./DeskMenu";
-import { featuredProjects } from "@/data/projects";
+import PaintedDesk from "./PaintedDesk";
 import GravityLetters from "@/components/ui/gravity-letters";
 
 export default function Hero() {
@@ -67,11 +65,7 @@ export default function Hero() {
       </div>
 
       <div>
-        <DeskMenu
-          className="mx-auto w-full max-w-[380px] text-text lg:max-w-none"
-          canImage={CAN_IMAGE_PATH}
-          previews={featuredProjects.flatMap((p) => (p.cover ? [p.cover.src] : [])).slice(0, 3)}
-        />
+        <PaintedDesk />
       </div>
     </section>
   );

@@ -173,8 +173,8 @@ export default function BookShelf({ books }: { books: Book[] }) {
             <div className="relative">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-editorial text-[26px] font-semibold leading-tight">{b.title}</h3>
-                  <p className="font-editorial text-[15px] italic opacity-85">{b.tagline}</p>
+                  <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">{b.title}</h3>
+                  <p className="text-[14px] italic opacity-85">{b.tagline}</p>
                 </div>
                 <Status book={b} />
               </div>
@@ -183,7 +183,7 @@ export default function BookShelf({ books }: { books: Book[] }) {
                   <Image src={b.cover.src} alt={b.cover.alt} fill sizes="90vw" className="object-cover object-top" />
                 </div>
               ) : null}
-              <p className="mt-3 font-editorial text-[16px] leading-relaxed opacity-95">{b.blurb}</p>
+              <p className="mt-3 text-[15px] leading-relaxed opacity-95">{b.blurb}</p>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link href={`/projects/${b.slug}`} className="book-btn book-btn-light">
                   Open project →

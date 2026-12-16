@@ -221,6 +221,19 @@ function HeaderPerch({
   );
 }
 
+/**
+ * The surname he perches on. The name is rendered twice (the header on small
+ * screens, the explorer column on wide ones) with one copy hidden, so pick the
+ * copy that is actually laid out.
+ */
+function findHome(): HTMLElement | null {
+  const nodes = document.querySelectorAll<HTMLElement>("[data-companion-home]");
+  for (const node of nodes) {
+    if (node.getBoundingClientRect().width > 0) return node;
+  }
+  return null;
+}
+
 export default function SiteCompanion() {
   const pathname = usePathname();
   const { reducedMotion, tabVisible, overlayOpen } = useCompanionSuspension();
@@ -618,7 +631,7 @@ export default function SiteCompanion() {
     if (!mounted) return;
     let observer: IntersectionObserver | null = null;
     const frame = window.requestAnimationFrame(() => {
-      const node = document.querySelector<HTMLElement>("[data-companion-home]");
+      const node = findHome();
       if (!node) {
         setHeaderInView(false);
         return;
@@ -642,7 +655,7 @@ export default function SiteCompanion() {
     if (!mounted) return;
     let timer: number | undefined;
     const check = () => {
-      const node = document.querySelector<HTMLElement>("[data-companion-home]");
+      const node = findHome();
       if (!node) return;
       const rect = node.getBoundingClientRect();
       const wellBelow = rect.top > window.innerHeight + 160;
@@ -662,7 +675,7 @@ export default function SiteCompanion() {
 
   /** Surname geometry in document coordinates, measured with the rest. */
   const measureHeader = useCallback(() => {
-    const node = document.querySelector<HTMLElement>("[data-companion-home]");
+    const node = findHome();
     if (!node) {
       setHeaderBox(null);
       return;
@@ -1291,7 +1304,8 @@ export default function SiteCompanion() {
       };
       if (phaseRef.current === "surface" && goToRef.current(x + window.scrollX, cheer)) return;
       const me = spriteCenter();
-      performRef.current({ pose: "wave", ms: 1800, text: line, face: me && x < me.x ? -1 : 1 });
+      // Hovering the desk is deliberate, so his reaction may cut into idle chatter.
+      performRef.current({ pose: "wave", ms: 1800, text: line, face: me && x < me.x ? -1 : 1, force: true });
     };
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
@@ -1312,17 +1326,21 @@ export default function SiteCompanion() {
       const line = lines[name];
       if (!line || document.documentElement.hasAttribute("data-late")) return;
       const me = spriteCenter();
+      // Speak straight away (the run over can take seconds), then wave on arrival.
       const point = () => {
         setPose("wave");
-        say(line, 1800);
         busyUntilRef.current = performance.now() + 1700;
         timerRef.current = window.setTimeout(() => {
           setPose("idle");
           scheduleRef.current(900);
         }, 1700);
       };
-      if (phaseRef.current === "surface" && goToRef.current(x + window.scrollX, point)) return;
-      performRef.current({ pose: "wave", ms: 1800, text: line, face: me && x < me.x ? -1 : 1 });
+      if (phaseRef.current === "surface" && goToRef.current(x + window.scrollX, point)) {
+        say(line, 2600);
+        return;
+      }
+      // Hovering the desk is deliberate, so his reaction may cut into idle chatter.
+      performRef.current({ pose: "wave", ms: 1800, text: line, face: me && x < me.x ? -1 : 1, force: true });
     };
     window.addEventListener(DESK_EVENT, onDesk);
     return () => window.removeEventListener(DESK_EVENT, onDesk);

@@ -4,12 +4,12 @@ import ThemeToggle from "./ThemeToggle";
 
 export default function SiteHeader() {
   return (
-    <header className="pt-10 sm:pt-14">
+    <header className="pt-10 sm:pt-14 lg:pt-8">
       <div className="flex items-start justify-between gap-3 sm:gap-8">
         <div className="min-w-0">
           <Link
             href="/"
-            className="text-[clamp(23px,7.2vw,28px)] font-semibold leading-none tracking-[-0.032em] sm:text-[36px]"
+            className="text-[clamp(23px,7.2vw,28px)] font-semibold lg:hidden leading-none tracking-[-0.032em] sm:text-[36px]"
           >
             {profile.name.split(" ").map((word, i, all) =>
               i === all.length - 1 ? (

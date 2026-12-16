@@ -5,13 +5,12 @@ import AFewWords from "@/components/home/AFewWords";
 import BookShelf, { type Book } from "@/components/home/BookShelf";
 import LetsBuild from "@/components/home/LetsBuild";
 import PosterHead from "@/components/home/PosterHead";
-import Timeline, { type TimelineEntry } from "@/components/home/Timeline";
+import ExperienceRow from "@/components/ExperienceRow";
 import ToolkitTiles from "@/components/home/ToolkitTiles";
 import CompanionSurface from "@/components/companion/CompanionSurface";
 import { experience } from "@/data/experience";
 import { projects } from "@/data/projects";
 import { shelf } from "@/data/shelf";
-import { education } from "@/data/skills";
 import { toolkitWithUsage } from "@/lib/toolkit-usage";
 
 const books: Book[] = shelf.flatMap(({ slug, color }) => {
@@ -34,46 +33,6 @@ const books: Book[] = shelf.flatMap(({ slug, color }) => {
   ];
 });
 const liveCount = books.filter((b) => b.demo).length;
-
-// Short names for the timeline's big titles.
-const SHORT: Record<string, string> = {
-  "oarc-rutgers": "Rutgers OARC",
-  "miarc-rutgers": "MIARC Lab",
-  imd: "IMD",
-  "cognorise-infotech": "CognoRise",
-};
-// Tags are only tools named in the role's own text.
-const TAGGABLE = ["BEHRT", "Slurm", "A100/L40S", "PyTorch", "Transformer", "BiLSTM", "ESP8266", "MQTT", "Firebase", "FastAPI", "Next.js", "Chart.js", "Python", "EHR", "subgroup analysis"];
-
-function tagsFor(text: string) {
-  return TAGGABLE.filter((t) => text.toLowerCase().includes(t.toLowerCase())).slice(0, 5);
-}
-
-const work: TimelineEntry[] = experience
-  .filter((e) => SHORT[e.slug])
-  .map((e) => ({
-    key: e.slug,
-    kind: "work",
-    dates: e.dates.replace(" to ", " – "),
-    name: SHORT[e.slug],
-    role: `${e.role} · ${e.organization}`,
-    summary: e.summary,
-    tags: tagsFor([e.summary, ...e.highlights].join(" ")),
-  }));
-const rutgers = education[0];
-const timeline: TimelineEntry[] = [
-  ...work.slice(0, 2),
-  {
-    key: "rutgers-ms",
-    kind: "school",
-    dates: "Sep 2025 – May 2027",
-    name: "Rutgers University",
-    role: rutgers.credential,
-    summary: "Coursework in machine learning, AI, data mining, databases and operating systems.",
-    tags: ["Machine Learning", "Brain Inspired Computing", "Massive Data Mining"],
-  },
-  ...work.slice(2),
-];
 
 export default function HomePage() {
   const rows = toolkitWithUsage();
@@ -116,8 +75,17 @@ export default function HomePage() {
 
       <section id="experience" className="relative mt-24 scroll-mt-8 sm:mt-28">
         <CompanionSurface id="home-3" height={56} offset={10} />
-        <PosterHead eyebrow="Experience" title="Where I’ve been" sub="From research labs to shipping software." />
-        <Timeline entries={timeline} />
+        <PosterHead eyebrow="Experience" title="Where I’ve worked" />
+        <ol className="mt-8 border-b border-border">
+          {experience.slice(0, 2).map((entry) => (
+            <ExperienceRow key={entry.slug} entry={entry} />
+          ))}
+        </ol>
+        <p className="mt-6 text-center">
+          <Link href="/experience" className="link-underline font-mono text-[12.5px] text-accent">
+            All experience →
+          </Link>
+        </p>
       </section>
 
       <section id="contact" className="relative mt-28 scroll-mt-8 sm:mt-32">
