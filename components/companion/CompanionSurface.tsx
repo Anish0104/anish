@@ -43,7 +43,11 @@ export default function CompanionSurface({
         // the viewport: a 100vw box placed at left:50% pushed the document
         // 348px wider. The inset also clears the scrollbar.
         ...(bleed
-          ? { left: "calc(50% - 50vw + 10px)", width: "calc(100vw - 20px)" }
+          ? {
+              // --index-w is the sidebar width on wide screens (0 elsewhere).
+              left: "calc(50% - (100vw - var(--index-w, 0px)) / 2 + 10px)",
+              width: "calc(100vw - var(--index-w, 0px) - 20px)",
+            }
           : { left: 0, right: 0 }),
       }}
     />

@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WallBackground from "@/components/WallBackground";
 import ThemeScript from "@/components/ThemeScript";
 import DayPart from "@/components/DayPart";
+import SiteIndex from "@/components/SiteIndex";
 
 const caveat = Caveat({
   subsets: ["latin"],
@@ -48,6 +49,9 @@ export default function RootLayout({
           Skip to content
         </a>
         <WallBackground />
+        <div className="bg-wash" aria-hidden="true" />
+        <SiteIndex />
+        <div className="xl:pl-[252px]">
         <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-shell flex-col px-5 sm:px-8 lg:px-10">
           <SiteHeader />
           <main id="main" className="flex-1">
@@ -55,6 +59,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
           <SiteCompanion />
+        </div>
         </div>
       </body>
     </html>

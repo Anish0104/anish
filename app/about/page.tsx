@@ -66,7 +66,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="relative mt-16 sm:mt-20">
+      <section id="skills" className="relative mt-16 scroll-mt-8 sm:mt-20">
         <CompanionSurface id="about-2" height={56} offset={10} />
         <SkillsSection title="Skills" subtitle="What I use to build and fix things." />
       </section>
