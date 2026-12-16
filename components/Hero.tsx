@@ -1,5 +1,6 @@
 import GravityLetters from "@/components/ui/gravity-letters";
 import { profile, roles } from "@/data/profile";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 /**
  * The opening screen: the breakable headline, the roles line and a cue to
@@ -8,7 +9,7 @@ import { profile, roles } from "@/data/profile";
 export default function Hero() {
   return (
     <section className="hero-open relative isolate flex min-h-[calc(100svh-7rem)] flex-col items-center justify-center pb-16 text-center lg:min-h-[calc(100svh-4rem)]">
-      <div className="hero-wash" aria-hidden="true">
+      <div className="hero-wash" aria-hidden="true" data-decorative="">
         <svg viewBox="0 0 1200 800" preserveAspectRatio="none" className="h-full w-full">
           <defs>
             <filter id="brush" x="-10%" y="-20%" width="120%" height="140%">
@@ -26,14 +27,20 @@ export default function Hero() {
         <div className="hero-dots" />
       </div>
 
+      {/* Decorative to Mini Anish's map, so the canvas doesn't wall off the space under the letters. */}
+      <div className="w-full" data-decorative="">
       <GravityLetters
         text={profile.headline}
         align="center"
         className="h-[clamp(130px,19vw,220px)] w-full text-[clamp(54px,10.5vw,132px)] font-bold tracking-[-0.045em] text-text"
       />
+      </div>
 
-      {/* Below the letters' landing zone, so a broken headline never lands on it. */}
-      <p className="mt-6 flex flex-col items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-text-soft sm:flex-row sm:gap-4 sm:text-[15px]">
+      {/* Below the letters' landing zone, so a broken headline never lands on it.
+          Mini Anish walks along the top of this line. */}
+      <div className="relative mt-6 w-full">
+      <CompanionSurface id="hero" height={64} offset={2} bleed={false} />
+      <p className=" flex flex-col items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-text-soft sm:flex-row sm:gap-4 sm:text-[15px]">
         {roles.map((role, i) => (
           <span key={role} className="flex items-center gap-4">
             {i ? (
@@ -45,6 +52,7 @@ export default function Hero() {
           </span>
         ))}
       </p>
+      </div>
 
       <a href="#a-few-words" className="hero-explore">
         <span>Explore</span>

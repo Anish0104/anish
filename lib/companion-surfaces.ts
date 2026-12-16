@@ -476,6 +476,12 @@ export function bestSpawn(graph: SurfaceGraph): number {
   // visible surface, then the nearest one. Without the first case he tended to
   // spawn on a wide but unconnected strip and could never climb at all, which
   // is why climbing was effectively invisible during normal browsing.
+  // The opening screen has its own strip under the headline; when it is in
+  // view he starts there so he is on stage from the first frame.
+  const hero = graph.surfaces.findIndex(
+    (s) => s.id === "hero" && s.baseline >= window.scrollY && s.baseline <= window.scrollY + window.innerHeight
+  );
+  if (hero >= 0) return hero;
   if (climbable >= 0) return climbable;
   return near >= 0 ? near : closest;
 }
