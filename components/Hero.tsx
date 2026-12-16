@@ -40,7 +40,7 @@ export default function Hero() {
           Mini Anish walks along the top of this line. */}
       <div className="relative mt-6 w-full">
       <CompanionSurface id="hero" height={64} offset={2} bleed={false} />
-      <p className=" flex flex-col items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-text-soft sm:flex-row sm:gap-4 sm:text-[15px]">
+      <p className="flex w-full flex-col items-center justify-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-text-soft sm:flex-row sm:gap-4 sm:text-[15px]">
         {roles.map((role, i) => (
           <span key={role} className="flex items-center gap-4">
             {i ? (
