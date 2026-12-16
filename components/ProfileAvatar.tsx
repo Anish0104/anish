@@ -1,32 +1,24 @@
 import Image from "next/image";
-import { avatar, photo } from "@/data/profile";
+import { avatar } from "@/data/profile";
 
-/**
- * Photo beside the bio on /about, with the memoji tucked on its corner.
- */
+/** Beside the bio on /about: the memoji (the site shows no real photo). */
 export default function ProfileAvatar() {
+  if (!avatar.available) return null;
   return (
     <div className="relative shrink-0 self-start">
-      <Image
-        src={photo.path}
-        alt={photo.alt}
-        width={photo.width}
-        height={photo.height}
-        priority
-        sizes="(min-width: 640px) 220px, 170px"
-        className="h-auto w-[170px] rounded-2xl shadow-card sm:w-[220px]"
-      />
-      {avatar.available ? (
-        <Image
-          src={avatar.path}
-          alt=""
-          aria-hidden="true"
-          width={avatar.width}
-          height={avatar.height}
-          sizes="72px"
-          className="absolute -bottom-4 -right-5 h-auto w-[58px] rotate-6 drop-shadow-md transition-transform duration-300 ease-out motion-safe:hover:rotate-0 motion-safe:hover:scale-110 sm:w-[72px]"
-        />
-      ) : null}
+      <span className="grid h-[150px] w-[150px] place-items-center rounded-full bg-gradient-to-br from-[#c9b8ff] via-[#ffd2bf] to-[#bfe0ff] p-[3px] sm:h-[180px] sm:w-[180px]">
+        <span className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-surface">
+          <Image
+            src={avatar.path}
+            alt={avatar.alt}
+            width={avatar.width}
+            height={avatar.height}
+            priority
+            sizes="180px"
+            className="h-[78%] w-auto"
+          />
+        </span>
+      </span>
     </div>
   );
 }

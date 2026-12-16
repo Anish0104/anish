@@ -44,12 +44,15 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <AskBox />
 
-      <section id="a-few-words" className="relative mt-24 scroll-mt-8 sm:mt-28">
+      <section id="a-few-words" className="relative mt-16 scroll-mt-8 sm:mt-20">
         <CompanionSurface id="home-1" height={56} offset={10} />
         <AFewWords />
       </section>
+
+      <div className="mt-20 sm:mt-24">
+        <AskBox />
+      </div>
 
       <section id="toolkit" className="relative mt-24 scroll-mt-8 sm:mt-28">
         <CompanionSurface id="home-skills" height={56} offset={10} />

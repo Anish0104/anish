@@ -17,6 +17,7 @@ function Mark({ href, color, children }: { href: string; color?: string; childre
 
 export default function AFewWords() {
   return (
+    <>
     <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
       <div>
         <PosterHead eyebrow="About" title="A few words" align="left" />
@@ -40,5 +41,16 @@ export default function AFewWords() {
       </div>
       <PaintedDesk />
     </div>
+
+    {/* the line on the sign in the painting */}
+    <figure className="mx-auto mt-20 max-w-[40rem] text-center sm:mt-24">
+      <svg viewBox="0 0 48 36" width="44" height="33" aria-hidden="true" className="mx-auto text-faint">
+        <path fill="currentColor" d="M0 36V22C0 9 7 2 19 0l2 5C14 7 10 12 10 18h9v18H0Zm27 0V22C27 9 34 2 46 0l2 5c-7 2-11 7-11 13h9v18H27Z" />
+      </svg>
+      <blockquote className="mt-5 text-pretty text-[24px] font-medium italic leading-snug tracking-[-0.015em] text-text-soft sm:text-[32px]">
+        “Always a work in progress.”
+      </blockquote>
+    </figure>
+    </>
   );
 }

@@ -6,6 +6,8 @@ export interface GravityLettersProps {
   /** The text string to render (defaults to "Hi, I’m Anish.") */
   text?: string;
   className?: string;
+  /** Where the line sits in its box. */
+  align?: "left" | "center";
   /** Gravity acceleration (default: 0.38) */
   gravity?: number;
   /** Delay in milliseconds before broken pieces rebuild (default: 1800) */
@@ -74,6 +76,7 @@ interface SlicePoint {
 export default function GravityLetters({
   text = "Hi, I’m Anish.",
   className = "",
+  align = "left",
   gravity = 0.38,
   rebuildDelay = 1800,
   fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -169,7 +172,8 @@ export default function GravityLetters({
     }
 
     const computedFontFamily = computed.fontFamily || fontFamily;
-    ctx.font = `600 ${fontSize}px ${computedFontFamily}`;
+    const weight = computed.fontWeight || "600";
+    ctx.font = `${weight} ${fontSize}px ${computedFontFamily}`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
 
@@ -182,6 +186,15 @@ export default function GravityLetters({
       (ctx as unknown as { letterSpacing: string }).letterSpacing = tracking;
     }
 
+    // Shrink to fit if the line is wider than its box (big headlines on phones).
+    const natural = ctx.measureText(text).width;
+    if (natural > width * 0.98) {
+      fontSize = Math.floor((fontSize * width * 0.98) / natural);
+      ctx.font = `${weight} ${fontSize}px ${computedFontFamily}`;
+    }
+    const lineWidth = ctx.measureText(text).width;
+    const offsetX = align === "center" ? Math.max(0, (width - lineWidth) / 2) : 0;
+
     const baselineY = Math.min(fontSize * 1.05, height * 0.45);
     const newPieces: Piece[] = [];
     let pieceId = 0;
@@ -193,7 +206,7 @@ export default function GravityLetters({
       const charLeft = ctx.measureText(text.slice(0, i)).width;
       const charRight = ctx.measureText(text.slice(0, i + 1)).width;
       const charWidth = Math.max(charRight - charLeft, 4);
-      const centerX = charLeft + charWidth / 2;
+      const centerX = offsetX + charLeft + charWidth / 2;
 
       newPieces.push({
         id: pieceId++,
@@ -216,7 +229,7 @@ export default function GravityLetters({
     piecesRef.current = newPieces;
     particlesRef.current = [];
     isRebuildingRef.current = false;
-  }, [fontFamily, text, updateTextColor]);
+  }, [align, fontFamily, text, updateTextColor]);
 
   // Trigger rebuild after idle period
   const scheduleRebuild = useCallback(() => {

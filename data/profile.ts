@@ -43,15 +43,11 @@ export const resume = {
   downloadAs: "anish-shirodkar-resume.pdf",
 } as const;
 
+/** The roles line under the opening headline. */
+export const roles = ["ML Engineering", "Clinical AI", "Retrieval & Agents"];
+
 export const aboutIntro =
   "I’m Anish Shirodkar, an MS Computer Science student at Rutgers (May 2027), focused on ML and AI engineering across clinical transformers, retrieval and agent evaluation.";
-
-export const photo = {
-  path: "/avatar/anish-photo.jpg",
-  alt: "Anish in a black hoodie on a rooftop at night, with city lights behind him.",
-  width: 800,
-  height: 1000,
-} as const;
 
 export const avatar = {
   available: true,
