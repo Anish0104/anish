@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { DESK_EVENT } from "@/lib/companion-fun";
+import CompanionSurface from "@/components/companion/CompanionSurface";
 
 /**
  * The painted desk in the hero. The painting is one image, so the clickable
@@ -44,7 +45,13 @@ export default function PaintedDesk() {
   };
 
   return (
-    <div className="painted-desk">
+    // data-decorative: the painting is scenery, not an obstacle, so Mini Anish
+    // can stand on its tabletop (the surface below) and fall past it.
+    <div className="painted-desk" data-decorative="">
+      {/* the tabletop, from the plant to just past the Diet Coke */}
+      <div className="absolute" style={{ left: "2.5%", width: "69%", top: "53.4%", height: 0 }}>
+        <CompanionSurface id="desk" kind="desk" height={56} offset={0} bleed={false} />
+      </div>
       <Image
         src="/images/illustration/desk-painted.webp"
         alt="A painting of Anish at a wooden desk with a blue laptop, a mug that reads Good Code Better People, a Diet Coke, a stack of books under a plant, an open notebook and a sign that reads Always a work in progress."

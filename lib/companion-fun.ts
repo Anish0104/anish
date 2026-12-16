@@ -254,3 +254,27 @@ export function daypartFor(hour: number): Daypart {
 export function isLateNight(hour: number): boolean {
   return hour < 5;
 }
+
+/* ---- Errands: things on the page asking Mini Anish to go somewhere ---- */
+
+/**
+ * Ask Mini Anish to go to a spot and do something there. `surface` is a
+ * CompanionSurface id; he fades across to it if he is elsewhere. `docX` is a
+ * document x. `say` is spoken on the way (or on arrival after a hop).
+ */
+export const GO_EVENT = "mini-anish-go";
+export type GoErrand = {
+  surface?: string;
+  docX: number;
+  say?: string;
+  pose?: "wave" | "read" | "code" | "dance" | "idle";
+  props?: ("envelope" | "resume" | "dietcoke")[];
+  ms?: number;
+};
+export function sendMiniAnish(errand: GoErrand) {
+  window.dispatchEvent(new CustomEvent(GO_EVENT, { detail: errand }));
+}
+
+/** The Q&A box: a question went in, and the answer is on screen. */
+export const ASK_EVENT = "mini-anish-ask";
+export type AskSignal = { phase: "start" } | { phase: "answer"; found: boolean; docX: number };

@@ -7,6 +7,7 @@ import { resume } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { shelf } from "@/data/shelf";
 import { writeups } from "@/data/writeups";
+import { PROJECT_LINES, sendMiniAnish } from "@/lib/companion-fun";
 
 /**
  * The site as a code-editor file explorer, fixed on the left from 1024px up
@@ -110,6 +111,14 @@ function buildTree(): Entry[] {
 
 const TREE = buildTree();
 const SECTIONS = ["a-few-words", "toolkit", "projects", "experience", "contact"];
+/** The walkable surface at the top of each home section, for the courier run. */
+const COURIER_SURFACE: Record<string, string> = {
+  "a-few-words": "home-1",
+  toolkit: "home-skills",
+  projects: "home-2",
+  experience: "home-3",
+  contact: "home-contact",
+};
 
 function Tree({
   entries,
@@ -228,6 +237,20 @@ export default function Explorer() {
       ev.preventDefault();
       if (entry.project) window.dispatchEvent(new CustomEvent(OPEN_PROJECT_EVENT, { detail: entry.project }));
       const id = entry.project ? "projects" : entry.section!;
+      // Mini Anish runs ahead to the section, carrying the "file".
+      const surface = COURIER_SURFACE[id];
+      const target = document.getElementById(id);
+      if (surface && target) {
+        const box = target.getBoundingClientRect();
+        sendMiniAnish({
+          surface,
+          docX: box.left + Math.min(box.width * 0.3, 240) + window.scrollX,
+          say: entry.project ? PROJECT_LINES[entry.project] ?? `Here's ${entry.name}!` : `Here's ${entry.name}!`,
+          pose: "wave",
+          props: ["resume"],
+          ms: 2400,
+        });
+      }
       if (id === "top") window.scrollTo({ top: 0, behavior });
       else document.getElementById(id)?.scrollIntoView({ behavior, block: "start" });
       history.replaceState(null, "", entry.section === "top" ? "/" : entry.href.slice(1));

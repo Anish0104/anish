@@ -63,6 +63,10 @@ import { useCompanionSuspension } from "@/lib/use-companion-suspension";
 import {
   FILTER_EVENT,
   DESK_EVENT,
+  GO_EVENT,
+  ASK_EVENT,
+  type GoErrand,
+  type AskSignal,
   isLateNight,
   HIDDEN_EVENT,
   KONAMI,
@@ -1310,6 +1314,201 @@ export default function SiteCompanion() {
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
   }, [mounted, reducedMotion, say, setPose, spriteCenter]);
+
+  /**
+   * Hop to another surface for an errand. He never walks through the air, so
+   * this is the same faded re-entry he uses after a spell off screen: fade
+   * out, reappear a short run away from the spot on the target surface, fade
+   * in and run the rest. Returns false if he can't go right now.
+   */
+  // Its own timer: the shared one is cleared by scroll reactions, and an
+  // explorer click always scrolls the page.
+  const hopTimerRef = useRef(0);
+  useEffect(() => () => window.clearTimeout(hopTimerRef.current), []);
+  const travelTo = useCallback(
+    (surfaceId: string, docX: number, then: () => void): boolean => {
+      if (phaseRef.current !== "surface" || dragRef.current || climbYRef.current !== null) return false;
+      const surfaces = graphRef.current.surfaces;
+      const candidates = surfaces
+        .map((sf, i) => ({ sf, i }))
+        .filter(({ sf }) => sf.id === surfaceId || sf.id.startsWith(`${surfaceId}-`));
+      if (!candidates.length) return false;
+      const pickOne =
+        candidates.find(({ sf }) => docX >= sf.start && docX <= sf.end) ??
+        candidates.sort(
+          (a, b) =>
+            Math.min(Math.abs(a.sf.start - docX), Math.abs(a.sf.end - docX)) -
+            Math.min(Math.abs(b.sf.start - docX), Math.abs(b.sf.end - docX))
+        )[0];
+      const { sf, i } = pickOne;
+      const goal = Math.min(sf.end, Math.max(sf.start, docX));
+      if (i === currentRef.current) return goToRef.current(goal, then);
+
+      window.clearTimeout(timerRef.current);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      targetRef.current = null;
+      onArriveRef.current = null;
+      busyUntilRef.current = performance.now() + 2500;
+      const node = spriteRef.current;
+      if (node) node.style.opacity = "0";
+      window.clearTimeout(hopTimerRef.current);
+      hopTimerRef.current = window.setTimeout(() => {
+        if (node) node.style.opacity = "";
+        if (phaseRef.current !== "surface" || dragRef.current) return;
+        window.clearTimeout(timerRef.current);
+        if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+        currentRef.current = i;
+        setCurrent(i);
+        // Land a short run away, on the side he'd be coming from.
+        const fromLeft = xRef.current < goal;
+        xRef.current = Math.min(sf.end, Math.max(sf.start, goal + (fromLeft ? -150 : 150)));
+        place();
+        busyUntilRef.current = 0;
+        if (!goToRef.current(goal, then)) then();
+      }, 450);
+      return true;
+    },
+    [place]
+  );
+
+  // Errands from the page: the bookshelf, the explorer and the contact card.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    const onGo = (event: Event) => {
+      const errand = (event as CustomEvent<GoErrand>).detail;
+      if (document.documentElement.hasAttribute("data-late")) return;
+      const arrive = () => {
+        if (errand.props?.length) showProps(errand.props, errand.ms ?? 2200);
+        setPose(errand.pose ?? "wave");
+        if (hopped && errand.say) say(errand.say, errand.ms ?? 2200);
+        busyUntilRef.current = performance.now() + (errand.ms ?? 2200);
+        timerRef.current = window.setTimeout(() => {
+          setPose("idle");
+          scheduleRef.current(900);
+        }, errand.ms ?? 2200);
+      };
+      const onIt = graphRef.current.surfaces[currentRef.current];
+      const sameSurface = !errand.surface || (onIt && (onIt.id === errand.surface || onIt.id.startsWith(`${errand.surface}-`)));
+      let hopped = false;
+      if (!sameSurface && errand.surface) {
+        hopped = travelTo(errand.surface, errand.docX, arrive);
+        if (hopped) return;
+      }
+      if (phaseRef.current === "surface" && goToRef.current(errand.docX, arrive)) {
+        if (errand.say) say(errand.say, (errand.ms ?? 2200) + 1200);
+        if (errand.props?.length) showProps(errand.props, 4000);
+        return;
+      }
+      performRef.current({
+        pose: errand.pose ?? "wave",
+        ms: errand.ms ?? 2200,
+        text: errand.say,
+        props: errand.props,
+        force: true,
+      });
+    };
+    window.addEventListener(GO_EVENT, onGo);
+    return () => window.removeEventListener(GO_EVENT, onGo);
+  }, [mounted, reducedMotion, say, setPose, showProps, travelTo]);
+
+  // The Q&A box: he thinks while a question is answered, then points at it.
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+    let startedAt = 0;
+    let later = 0;
+    const onAsk = (event: Event) => {
+      const signal = (event as CustomEvent<AskSignal>).detail;
+      if (signal.phase === "start") {
+        startedAt = performance.now();
+        performRef.current({ pose: "read", ms: 1400, text: "Hmm, let me look…", textMs: 1300, force: true });
+        return;
+      }
+      const wait = Math.max(0, 1200 - (performance.now() - startedAt));
+      window.clearTimeout(later);
+      later = window.setTimeout(() => {
+        window.dispatchEvent(
+          new CustomEvent(GO_EVENT, {
+            detail: {
+              docX: signal.docX,
+              say: signal.found ? "Here’s what I found!" : "Nothing on that one, sorry.",
+              pose: "wave",
+              ms: 2000,
+            } satisfies GoErrand,
+          })
+        );
+      }, wait);
+    };
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => {
+      window.removeEventListener(ASK_EVENT, onAsk);
+      window.clearTimeout(later);
+    };
+  }, [mounted, reducedMotion]);
+
+  // "Let's build something": the first time the contact card comes into view,
+  // he walks over with an envelope and points at the email button.
+  useEffect(() => {
+    if (!running || pathname !== "/") return;
+    const section = document.getElementById("contact");
+    if (!section) return;
+    let done = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (done || !entry.isIntersecting) return;
+        done = true;
+        const button = section.querySelector<HTMLElement>("a[href^='mailto:']")?.getBoundingClientRect();
+        const docX = button ? button.left - 40 + window.scrollX : entry.boundingClientRect.left + window.scrollX + 200;
+        window.setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent(GO_EVENT, {
+              detail: { surface: "home-contact", docX, say: "Write to me! It’s right here.", pose: "wave", props: ["envelope"], ms: 3200 } satisfies GoErrand,
+            })
+          );
+        }, 500);
+        io.disconnect();
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, [running, pathname]);
+
+  // Desk habits. On the painted tabletop he settles in by what he's next to:
+  // reading on the books, typing at the laptop, a sip of the Diet Coke. Now
+  // and then, when the desk is in view and he's idle elsewhere, he goes back.
+  useEffect(() => {
+    if (!running || pathname !== "/") return;
+    let tick = 0;
+    const timer = window.setInterval(() => {
+      tick++;
+      if (document.documentElement.hasAttribute("data-late")) return;
+      if (phaseRef.current !== "surface" || performance.now() < busyUntilRef.current) return;
+      const desk = document.querySelector<HTMLElement>(".painted-desk")?.getBoundingClientRect();
+      if (!desk || desk.bottom < 0 || desk.top > window.innerHeight) return;
+      const onIt = graphRef.current.surfaces[currentRef.current];
+      const rel = (xRef.current - window.scrollX - desk.left) / desk.width;
+      if (onIt?.id.startsWith("desk")) {
+        if (rel < 0.3) {
+          performRef.current({ pose: "read", ms: 5200, text: tick % 2 ? "Just one more chapter." : undefined, textMs: 2200 });
+        } else if (rel < 0.55) {
+          performRef.current({ pose: "code", ms: 5200, text: tick % 3 === 0 ? "Shipping it." : undefined, textMs: 2000 });
+        } else {
+          performRef.current({ pose: "wave", ms: 2600, text: "Ahh. Diet Coke.", textMs: 2200, props: ["dietcoke"] });
+        }
+        return;
+      }
+      // Off the desk: about every third check, head back to a random spot on it.
+      if (tick % 3 === 0) {
+        const spots = [0.12, 0.45, 0.64];
+        const pickRel = spots[Math.floor(Math.random() * spots.length)];
+        travelTo("desk", desk.left + desk.width * pickRel + window.scrollX, () => {
+          setPose("idle");
+          scheduleRef.current(800);
+        });
+      }
+    }, 9000);
+    return () => window.clearInterval(timer);
+  }, [running, pathname, travelTo, setPose]);
 
   // The desk menu: he walks over to whatever object is being pointed at.
   useEffect(() => {

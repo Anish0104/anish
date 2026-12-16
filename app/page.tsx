@@ -89,6 +89,7 @@ export default function HomePage() {
       </section>
 
       <section id="contact" className="relative mt-28 scroll-mt-8 sm:mt-32">
+        <CompanionSurface id="home-contact" height={56} offset={10} />
         <LetsBuild />
       </section>
     </>

@@ -22,7 +22,7 @@ export default function CompanionSurface({
   bleed = true,
 }: {
   id: string;
-  kind?: "divider" | "margin" | "footer" | "cards";
+  kind?: "divider" | "margin" | "footer" | "cards" | "desk";
   height?: number;
   offset?: number;
   top?: string;

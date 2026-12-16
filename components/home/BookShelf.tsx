@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PROJECT_LINES, sendMiniAnish } from "@/lib/companion-fun";
 
 export type Book = {
   slug: string;
@@ -64,6 +65,30 @@ function Status({ book, compact = false }: { book: Book; compact?: boolean }) {
 
 export default function BookShelf({ books }: { books: Book[] }) {
   const [open, setOpen] = useState(books[0]?.slug ?? "");
+  const pickTimer = useRef(0);
+
+  // A visitor opening a book (not the first one open by default) sends Mini
+  // Anish over to say his line about it, after a short dwell so sweeping the
+  // mouse across the spines doesn't send him back and forth.
+  const pick = (slug: string) => {
+    if (slug === open) return;
+    setOpen(slug);
+    window.clearTimeout(pickTimer.current);
+    pickTimer.current = window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-book="${slug}"]`);
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const book = books.find((b) => b.slug === slug);
+      sendMiniAnish({
+        surface: "home-2",
+        docX: box.left + box.width / 2 + window.scrollX,
+        say: PROJECT_LINES[slug] ?? `This is ${book?.title}!`,
+        pose: "wave",
+        ms: 2200,
+      });
+    }, 650);
+  };
+  useEffect(() => () => window.clearTimeout(pickTimer.current), []);
 
   // Opened from the explorer, or arriving at /#project-<slug>.
   useEffect(() => {
@@ -100,7 +125,8 @@ export default function BookShelf({ books }: { books: Book[] }) {
               role="listitem"
               className={`book ${isOpen ? "book-open" : ""}`}
               style={{ "--book": b.color } as React.CSSProperties}
-              onMouseEnter={() => setOpen(b.slug)}
+              data-book={b.slug}
+              onMouseEnter={() => pick(b.slug)}
             >
               <div className="book-leather" aria-hidden="true" />
 
@@ -110,8 +136,8 @@ export default function BookShelf({ books }: { books: Book[] }) {
                 className="book-spine"
                 aria-expanded={isOpen}
                 aria-label={`${b.title}: open`}
-                onClick={() => setOpen(b.slug)}
-                onFocus={() => setOpen(b.slug)}
+                onClick={() => pick(b.slug)}
+                onFocus={() => pick(b.slug)}
                 tabIndex={isOpen ? -1 : 0}
               >
                 <span className="book-band" aria-hidden="true" />

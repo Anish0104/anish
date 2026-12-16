@@ -11,7 +11,8 @@ export type PropKind =
   | "surfboard"
   | "santa"
   | "gradcap"
-  | "diya";
+  | "diya"
+  | "dietcoke";
 
 /**
  * Small props drawn over Mini Anish, in the sprite's own 320x372 canvas
@@ -112,6 +113,13 @@ export default function CompanionProps({
           {[147, 159, 171, 183, 195].map((y) => (
             <rect key={y} x="46" y={y} width="48" height="4" rx="2" fill="#9aa0aa" />
           ))}
+        </g>
+      ) : null}
+      {kinds.includes("dietcoke") ? (
+        <g transform="rotate(-24 70 165)">
+          <rect x="50" y="118" width="40" height="74" rx="7" fill="#d8dbe0" stroke="#30333a" strokeWidth="4" />
+          <rect x="50" y="146" width="40" height="18" fill="#c8202f" />
+          <rect x="56" y="112" width="28" height="8" rx="3" fill="#b8bcc4" stroke="#30333a" strokeWidth="3" />
         </g>
       ) : null}
       {kinds.includes("envelope") ? (

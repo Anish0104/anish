@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { email } from "@/data/profile";
-import { unlockBadge } from "@/lib/companion-fun";
+import { ASK_EVENT, type AskSignal, unlockBadge } from "@/lib/companion-fun";
 
 type Quote = { text: string; source: { label: string; href: string } };
 type Result =
@@ -28,11 +28,21 @@ export default function AskBox() {
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Tells Mini Anish where the answer landed, once it has been painted.
+  function announce(found: boolean) {
+    window.requestAnimationFrame(() => {
+      const box = document.getElementById("ask-result")?.getBoundingClientRect();
+      const docX = box ? box.left + Math.min(box.width * 0.25, 160) + window.scrollX : window.innerWidth / 2;
+      window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: { phase: "answer", found, docX } satisfies AskSignal }));
+    });
+  }
+
   async function submit(text: string) {
     const q = text.trim();
     if (!q || loading) return;
     setLoading(true);
     setAsked(q);
+    window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: { phase: "start" } satisfies AskSignal }));
     unlockBadge("curious");
     try {
       const res = await fetch("/api/ask", {
@@ -40,9 +50,12 @@ export default function AskBox() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: q }),
       });
-      setResult((await res.json()) as Result);
+      const next = (await res.json()) as Result;
+      setResult(next);
+      announce(next.status === "answer");
     } catch {
       setResult({ status: "decline", reason: "no-match" });
+      announce(false);
     } finally {
       setLoading(false);
     }
@@ -99,7 +112,7 @@ export default function AskBox() {
       </div>
 
       {result ? (
-        <div aria-live="polite" className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <div id="ask-result" aria-live="polite" className="mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <p className="font-mono text-[11px] uppercase tracking-label text-muted">{asked}</p>
           {result.status === "answer" ? (
             <ul className="mt-3 space-y-4">
