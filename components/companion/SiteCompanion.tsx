@@ -3016,6 +3016,13 @@ export default function SiteCompanion() {
     };
   }, [isHeld, finishDrag, place, say, size]);
 
+  // Rain gear only in poses with a free front fist to hold the handle.
+  const umbrellaOn =
+    weather !== "clear" &&
+    (phase === "surface" || phase === "grounded") &&
+    ["walk", "run"].includes(state) &&
+    !propKinds.includes("sunhat");
+
   if (!mounted || pathname === "/terminal") return null;
 
   return (
@@ -3058,14 +3065,25 @@ export default function SiteCompanion() {
           >
             <SpeechBubble text={bubbleText} visible={bubble} side={bubbleSide} />
             <div className="relative" style={{ width: charWidth, height: size }}>
-              <CompanionSprite
-                state={state}
+              {/* Umbrella shaft and canopy sit behind him so his fist grips the
+                  handle and the shaft passes behind his face. */}
+              <CompanionProps
+                layer="back"
+                kinds={umbrellaOn ? ["umbrella"] : []}
+                width={charWidth}
                 height={size}
                 facing={facing}
-                paused={!running && !isHeld}
-                preloadStates={ROAMING_STATES}
-                frameIndex={climbFrame}
               />
+              <div className="relative">
+                <CompanionSprite
+                  state={state}
+                  height={size}
+                  facing={facing}
+                  paused={!running && !isHeld}
+                  preloadStates={ROAMING_STATES}
+                  frameIndex={climbFrame}
+                />
+              </div>
               <CompanionProps
                 kinds={[
                   ...propKinds,
@@ -3076,12 +3094,7 @@ export default function SiteCompanion() {
                   weather === "clear"
                     ? ([season] as PropKind[])
                     : []),
-                  ...(weather !== "clear" &&
-                  (phase === "surface" || phase === "grounded") &&
-                  ["idle", "walk", "run", "wave"].includes(state) &&
-                  !propKinds.includes("sunhat")
-                    ? (["umbrella"] as PropKind[])
-                    : []),
+                  ...(umbrellaOn ? (["umbrella"] as PropKind[]) : []),
                 ]}
                 width={charWidth}
                 height={size}

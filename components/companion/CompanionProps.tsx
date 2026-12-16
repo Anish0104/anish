@@ -24,13 +24,44 @@ export default function CompanionProps({
   width,
   height,
   facing,
+  layer = "front",
 }: {
   kinds: PropKind[];
   width: number;
   height: number;
   facing: 1 | -1;
+  /** "back" draws only what belongs behind the sprite (the umbrella body). */
+  layer?: "front" | "back";
 }) {
   if (kinds.length === 0) return null;
+  if (layer === "back") {
+    if (!kinds.includes("umbrella")) return null;
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox={`0 0 ${spriteCanvas.width} ${spriteCanvas.height}`}
+        width={width}
+        height={height}
+        className="pointer-events-none absolute left-0 top-0 overflow-visible"
+        style={{ transform: facing === -1 ? "scaleX(-1)" : undefined }}
+      >
+        {/* Held in his front fist (about 226,246 across the walk and run
+            frames), tipped back so the canopy covers his head. */}
+        <g transform="rotate(-10 226 246)">
+          <line x1="226" y1="40" x2="226" y2="262" stroke="#3a3a3a" strokeWidth="7" strokeLinecap="round" />
+          <path
+            d="M76 40 Q226 -116 376 40 Q338 20 301 40 Q264 20 226 40 Q188 20 151 40 Q114 20 76 40 Z"
+            fill="#2f6fd6"
+            stroke="#1d4a96"
+            strokeWidth="5"
+            strokeLinejoin="round"
+          />
+          <path d="M226 -38 L226 40" stroke="#1d4a96" strokeWidth="4" />
+          <circle cx="226" cy="-42" r="7" fill="#1d4a96" />
+        </g>
+      </svg>
+    );
+  }
   return (
     <svg
       aria-hidden="true"
@@ -53,18 +84,9 @@ export default function CompanionProps({
         </g>
       ) : null}
       {kinds.includes("umbrella") ? (
-        <g>
-          <line x1="262" y1="40" x2="262" y2="270" stroke="#3a3a3a" strokeWidth="7" strokeLinecap="round" />
-          <path d="M262 270 q0 22 -20 22" fill="none" stroke="#3a3a3a" strokeWidth="7" strokeLinecap="round" />
-          <path
-            d="M20 45 Q160 -120 300 45 Q265 25 230 45 Q195 25 160 45 Q125 25 90 45 Q55 25 20 45 Z"
-            fill="#2f6fd6"
-            stroke="#1d4a96"
-            strokeWidth="5"
-            strokeLinejoin="round"
-          />
-          <path d="M160 -38 L160 45" stroke="#1d4a96" strokeWidth="4" />
-          <circle cx="160" cy="-42" r="7" fill="#1d4a96" />
+        // Just the hook, drawn in front so it shows below his fist.
+        <g transform="rotate(-10 226 246)">
+          <path d="M226 262 L226 276 q0 20 -18 20 q-12 0 -14 -12" fill="none" stroke="#3a3a3a" strokeWidth="7" strokeLinecap="round" />
         </g>
       ) : null}
       {kinds.includes("sunhat") ? (
