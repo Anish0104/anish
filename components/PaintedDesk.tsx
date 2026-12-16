@@ -24,12 +24,12 @@ type Spot = {
 };
 
 const SPOTS: Spot[] = [
-  { name: "books", href: "/research", label: "Research", tag: "research", box: [1, 24, 25.6, 42.6], tagAt: "above" },
-  { name: "laptop", href: "/projects", label: "Projects", tag: "projects", box: [37.5, 31.8, 26.5, 18.7], tagAt: "above" },
-  { name: "poster", href: "/about", label: "About me", tag: "about me", box: [47.3, 5.2, 14.2, 20.8], tagAt: "below" },
-  { name: "pen", href: "/write-ups", label: "Write-ups", tag: "write-ups", box: [37.2, 50.2, 27.5, 8], tagAt: "below" },
-  { name: "can", href: "/misc", label: "Books and art", tag: "misc", box: [64.3, 42.6, 5, 11.1], tagAt: "below" },
-  { name: "me", href: "/#contact", label: "Say hi", tag: "say hi", box: [70, 3, 29, 95], tagAt: "left" },
+  { name: "books", href: "/research", label: "Research", tag: "research", box: [1, 24, 25, 29], tagAt: "above" },
+  { name: "laptop", href: "/projects", label: "Projects", tag: "projects", box: [37.5, 32, 26, 17.5], tagAt: "above" },
+  { name: "poster", href: "/about", label: "About me", tag: "about me", box: [47.5, 6, 13.5, 19], tagAt: "below" },
+  { name: "pen", href: "/write-ups", label: "Write-ups", tag: "write-ups", box: [37, 50, 27, 8], tagAt: "below" },
+  { name: "can", href: "/misc", label: "Books and art", tag: "misc", box: [64, 43, 5.2, 10.5], tagAt: "below" },
+  { name: "me", href: "/#contact", label: "Say hi", tag: "say hi", box: [70, 3, 28, 95], tagAt: "left" },
 ];
 
 export default function PaintedDesk() {
@@ -49,16 +49,16 @@ export default function PaintedDesk() {
     // can stand on its tabletop (the surface below) and fall past it.
     <div className="painted-desk" data-decorative="">
       {/* the tabletop, from the plant to just past the Diet Coke */}
-      <div className="absolute" style={{ left: "2.5%", width: "69%", top: "53.4%", height: 0 }}>
+      <div className="absolute" style={{ left: "2%", width: "68%", top: "53%", height: 0 }}>
         <CompanionSurface id="desk" kind="desk" height={56} offset={0} bleed={false} />
       </div>
       <Image
         src="/images/illustration/desk-painted.webp"
-        alt="A painting of Anish at a wooden desk with a blue laptop, a mug that reads Good Code Better People, a Diet Coke, a stack of books under a plant, an open notebook and a sign that reads Always a work in progress."
-        width={1200}
-        height={907}
+        alt="A painting of Anish at a wooden desk with a blue laptop, a mug that reads Good Code Better People, a Diet Coke, books labeled Ideas, Build and A kinder web under a plant, a notebook that reads Same Curiosity Different Day, and a sign that reads Always a work in progress."
+        width={1400}
+        height={1057}
         priority
-        sizes="(min-width: 1024px) 560px, 92vw"
+        sizes="(min-width: 1024px) 600px, 92vw"
         className="h-auto w-full select-none"
         draggable={false}
       />

@@ -1553,15 +1553,19 @@ export default function SiteCompanion() {
     } catch {
       return;
     }
-    const timer = window.setTimeout(() => {
+    // The desk sits further down the page now, so wait until it's on screen.
+    const timer = window.setInterval(() => {
       if (document.documentElement.hasAttribute("data-late")) return;
+      const desk = document.querySelector(".painted-desk")?.getBoundingClientRect();
+      if (!desk || desk.top > window.innerHeight * 0.7 || desk.bottom < window.innerHeight * 0.2) return;
       if (performRef.current({ pose: "wave", ms: 3600, text: "Psst. Everything on my desk is clickable." })) {
+        window.clearInterval(timer);
         try {
           sessionStorage.setItem("mini-anish-desk-hint", "1");
         } catch {}
       }
-    }, 7000);
-    return () => window.clearTimeout(timer);
+    }, 2500);
+    return () => window.clearInterval(timer);
   }, [running, pathname]);
 
   // Between midnight and 5am (the visitor's time) he falls asleep at his keyboard.

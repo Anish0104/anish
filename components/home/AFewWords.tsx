@@ -1,8 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
-import { photo } from "@/data/profile";
 import { spineColors } from "@/data/shelf";
 import PosterHead from "./PosterHead";
+import PaintedDesk from "@/components/PaintedDesk";
 
 function Mark({ href, color, children }: { href: string; color?: string; children: React.ReactNode }) {
   return (
@@ -18,7 +17,7 @@ function Mark({ href, color, children }: { href: string; color?: string; childre
 
 export default function AFewWords() {
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_200px] md:gap-12">
+    <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
       <div>
         <PosterHead eyebrow="About" title="A few words" align="left" />
         <div className="mt-6 max-w-[62ch] space-y-4 text-pretty text-[16.5px] leading-[1.75] text-text-soft sm:text-[17.5px]">
@@ -39,14 +38,7 @@ export default function AFewWords() {
           <p>I’ve also been a teaching assistant for CS 205 and CS 210.</p>
         </div>
       </div>
-      <Image
-        src={photo.path}
-        alt={photo.alt}
-        width={photo.width}
-        height={photo.height}
-        sizes="200px"
-        className="hidden h-auto w-[200px] self-end rounded-2xl shadow-card md:block"
-      />
+      <PaintedDesk />
     </div>
   );
 }

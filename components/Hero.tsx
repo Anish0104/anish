@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { profile, resume } from "@/data/profile";
-import PaintedDesk from "./PaintedDesk";
+import { photo, profile, resume } from "@/data/profile";
+import Image from "next/image";
 import GravityLetters from "@/components/ui/gravity-letters";
 
 export default function Hero() {
@@ -65,7 +65,15 @@ export default function Hero() {
       </div>
 
       <div>
-        <PaintedDesk />
+        <Image
+          src={photo.path}
+          alt={photo.alt}
+          width={photo.width}
+          height={photo.height}
+          priority
+          sizes="(min-width: 1024px) 360px, 80vw"
+          className="mx-auto h-auto w-full max-w-[340px] rounded-[28px] shadow-lift lg:max-w-[360px]"
+        />
       </div>
     </section>
   );
