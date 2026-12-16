@@ -4,13 +4,12 @@
  * colour keeps white text at 4.5:1 contrast or better.
  */
 export const shelf: { slug: string; color: string }[] = [
-  { slug: "margin", color: "#a8343a" },
-  { slug: "cerevia", color: "#2a6b5e" },
-  { slug: "agent-evaluation-platform", color: "#2f6b3a" },
-  { slug: "semantic-search", color: "#2f58b0" },
-  { slug: "oxyflame", color: "#1f3a6b" },
-  { slug: "prism", color: "#36524a" },
-  { slug: "aci-regime-shifts", color: "#b04a2c" },
+  { slug: "margin", color: "#9c3a3e" },
+  { slug: "cerevia", color: "#2f6a5e" },
+  { slug: "oxyflame", color: "#2b4470" },
+  { slug: "agent-evaluation-platform", color: "#3d6a44" },
+  { slug: "prism", color: "#4a4f6e" },
+  { slug: "semantic-search", color: "#355b9e" },
 ];
 
 export const spineColors: Record<string, string> = {

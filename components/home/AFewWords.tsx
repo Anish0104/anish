@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { photo } from "@/data/profile";
 import { spineColors } from "@/data/shelf";
-import HomeSectionHead from "./HomeSectionHead";
+import PosterHead from "./PosterHead";
 
 function Mark({ href, color, children }: { href: string; color?: string; children: React.ReactNode }) {
   return (
@@ -20,7 +20,7 @@ export default function AFewWords() {
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_200px] md:gap-12">
       <div>
-        <HomeSectionHead file="about.md" title="A few words" />
+        <PosterHead eyebrow="About" title="A few words" align="left" />
         <div className="mt-6 max-w-[62ch] space-y-4 text-pretty text-[16.5px] leading-[1.75] text-text-soft sm:text-[17.5px]">
           <p>
             I’m in the second year of an MS in Computer Science at Rutgers, graduating in May 2027. I’m a research
