@@ -1,15 +1,15 @@
 /**
  * The home-page project shelf: which projects stand on it, in order, and each
- * spine's colour, picked by eye from that project's own screenshot. Every
- * colour keeps white text at 4.5:1 contrast or better.
+ * spine's colour, picked by eye from that project's own screenshot and muted to
+ * read as cloth. Every colour keeps cream text at 4.5:1 contrast or better.
  */
 export const shelf: { slug: string; color: string }[] = [
-  { slug: "margin", color: "#9c3a3e" },
-  { slug: "cerevia", color: "#2f6a5e" },
-  { slug: "oxyflame", color: "#2b4470" },
-  { slug: "agent-evaluation-platform", color: "#3d6a44" },
-  { slug: "prism", color: "#4a4f6e" },
-  { slug: "semantic-search", color: "#355b9e" },
+  { slug: "margin", color: "#8e4146" },
+  { slug: "cerevia", color: "#3e6e64" },
+  { slug: "oxyflame", color: "#384a74" },
+  { slug: "agent-evaluation-platform", color: "#506d47" },
+  { slug: "prism", color: "#5c4d6e" },
+  { slug: "semantic-search", color: "#43608f" },
 ];
 
 export const spineColors: Record<string, string> = {

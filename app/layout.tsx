@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat } from "next/font/google";
+import { Caveat, EB_Garamond } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteCompanion from "@/components/companion/SiteCompanion";
@@ -8,6 +8,14 @@ import WallBackground from "@/components/WallBackground";
 import ThemeScript from "@/components/ThemeScript";
 import DayPart from "@/components/DayPart";
 import Explorer from "@/components/explorer/Explorer";
+
+// Only the project books use this: their titles and blurbs read like old book covers.
+const bookSerif = EB_Garamond({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-book",
+  style: ["normal", "italic"],
+});
 
 const caveat = Caveat({
   subsets: ["latin"],
@@ -38,7 +46,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={caveat.variable}>
+    <html lang="en" suppressHydrationWarning className={`${caveat.variable} ${bookSerif.variable}`}>
       <body className="min-h-dvh bg-bg text-text">
         <ThemeScript />
         <DayPart />

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PROJECT_LINES, sendMiniAnish } from "@/lib/companion-fun";
+import BookScene from "./BookScene";
 
 export type Book = {
   slug: string;
@@ -147,43 +148,47 @@ export default function BookShelf({ books }: { books: Book[] }) {
                 <span className="book-band book-band-bottom" aria-hidden="true" />
               </button>
 
-              {/* open: the cover */}
+              {/* open: the cover, a painted scene with the details on top */}
               <div className="book-cover" aria-hidden={!isOpen}>
-                <div className="absolute right-4 top-4">
+                {isOpen ? <BookScene slug={b.slug} /> : null}
+                <div className="book-cover-shade" aria-hidden="true" />
+                <div className="absolute right-4 top-4 z-[1]">
                   <Status book={b} />
                 </div>
-                <h3 className="book-title">{b.title}</h3>
-                <p className="book-tagline">
-                  <span aria-hidden="true" className="book-rule" />
-                  {b.tagline}
-                  <span aria-hidden="true" className="book-rule" />
-                </p>
-                {b.cover ? (
-                  <div className="book-plate">
-                    <Image src={b.cover.src} alt={b.cover.alt} fill sizes="22rem" className="object-cover object-top" />
-                  </div>
-                ) : null}
-                <p className="book-blurb">{b.blurb}</p>
-                <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {b.stack.slice(0, 4).map((t) => (
-                    <li key={t} className="book-tag">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto flex flex-wrap justify-center gap-2.5 pt-4">
-                  <Link href={`/projects/${b.slug}`} className="book-btn book-btn-light" tabIndex={isOpen ? 0 : -1}>
-                    Open project →
-                  </Link>
-                  {b.demo ? (
-                    <a href={b.demo} target="_blank" rel="noreferrer noopener" className="book-btn book-btn-dark" tabIndex={isOpen ? 0 : -1}>
-                      Live ↗
-                    </a>
-                  ) : b.repoUrl ? (
-                    <a href={b.repoUrl} target="_blank" rel="noreferrer noopener" className="book-btn book-btn-dark" tabIndex={isOpen ? 0 : -1}>
-                      GitHub ↗
-                    </a>
+                <div className="relative flex h-full w-full flex-col items-center">
+                  <h3 className="book-title">{b.title}</h3>
+                  <p className="book-tagline">
+                    <span aria-hidden="true" className="book-rule" />
+                    {b.tagline}
+                    <span aria-hidden="true" className="book-rule" />
+                  </p>
+                  <p className="book-blurb">{b.blurb}</p>
+                  <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
+                    {b.stack.slice(0, 4).map((t) => (
+                      <li key={t} className="book-tag">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                  {b.cover ? (
+                    <div className="book-plate">
+                      <Image src={b.cover.src} alt={b.cover.alt} fill sizes="22rem" className="object-cover object-top" />
+                    </div>
                   ) : null}
+                  <div className="mt-auto flex flex-wrap justify-center gap-2.5 pt-4">
+                    <Link href={`/projects/${b.slug}`} className="book-btn book-btn-light" tabIndex={isOpen ? 0 : -1}>
+                      Open project →
+                    </Link>
+                    {b.demo ? (
+                      <a href={b.demo} target="_blank" rel="noreferrer noopener" className="book-btn book-btn-dark" tabIndex={isOpen ? 0 : -1}>
+                        Live ↗
+                      </a>
+                    ) : b.repoUrl ? (
+                      <a href={b.repoUrl} target="_blank" rel="noreferrer noopener" className="book-btn book-btn-dark" tabIndex={isOpen ? 0 : -1}>
+                        GitHub ↗
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </div>
@@ -195,12 +200,13 @@ export default function BookShelf({ books }: { books: Book[] }) {
       <ul className="book-list">
         {books.map((b) => (
           <li key={b.slug} className="book-card" style={{ "--book": b.color } as React.CSSProperties}>
-            <div className="book-leather" aria-hidden="true" />
+            <BookScene slug={b.slug} />
+            <div className="book-cover-shade" aria-hidden="true" />
             <div className="relative">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">{b.title}</h3>
-                  <p className="text-[14px] italic opacity-85">{b.tagline}</p>
+                  <h3 className="book-serif text-[28px] font-semibold leading-tight">{b.title}</h3>
+                  <p className="book-serif text-[16px] italic opacity-90">{b.tagline}</p>
                 </div>
                 <Status book={b} />
               </div>
@@ -209,7 +215,7 @@ export default function BookShelf({ books }: { books: Book[] }) {
                   <Image src={b.cover.src} alt={b.cover.alt} fill sizes="90vw" className="object-cover object-top" />
                 </div>
               ) : null}
-              <p className="mt-3 text-[15px] leading-relaxed opacity-95">{b.blurb}</p>
+              <p className="book-serif mt-3 text-[17px] leading-relaxed">{b.blurb}</p>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link href={`/projects/${b.slug}`} className="book-btn book-btn-light">
                   Open project →
